@@ -26,6 +26,7 @@ import {
     Search,
     Settings,
     Settings2,
+    ShieldUser,
     Square,
     Sun,
     Telescope,
@@ -79,10 +80,8 @@ import { useCurrentUser } from '@pelagica/core';
 import { useUserViews } from '@pelagica/core';
 import { useConfig } from '@pelagica/core';
 import { useTheme } from '@/components/theme-provider';
-import { getEffectiveTheme } from '@/utils/effectiveTheme';
 import { logout } from '@pelagica/core';
 import { getUserProfileImageUrl } from '@pelagica/core';
-import { withBasePath } from '@pelagica/core';
 import { SUPPORTED_LIBRARY_COLLECTION_TYPES } from '../utils/itemTypes';
 import { DynamicIcon, type IconName } from 'lucide-react/dynamic';
 import { useTranslation } from 'react-i18next';
@@ -122,6 +121,7 @@ import {
     openExternalUrl,
 } from '../utils/desktopApp';
 import { ExternalAnchor } from './ExternalAnchor';
+import ServerLogo from './ServerLogo';
 
 const noDragStyle = { '--wails-draggable': 'no-drag' } as CSSProperties;
 
@@ -733,6 +733,12 @@ const UserMenu = () => {
                         <>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem asChild>
+                                <Link to="/admin">
+                                    <ShieldUser className="text-muted-foreground" />
+                                    {t('admin_dashboard')}
+                                </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
                                 <Link to="/settings">
                                     <Settings className="text-muted-foreground" />
                                     {t('pelagica_config')}
@@ -762,8 +768,6 @@ const TopBar = ({ overlay = false }: { overlay?: boolean }) => {
     const { t } = useTranslation('sidebar');
     const { config } = useConfig();
     const { data: views } = useUserViews();
-    const { theme } = useTheme();
-    const effectiveTheme = getEffectiveTheme(theme);
     const [scrolled, setScrolled] = useState(false);
     const navigate = useNavigate();
     const isDesktop = isDesktopApp();
@@ -787,11 +791,6 @@ const TopBar = ({ overlay = false }: { overlay?: boolean }) => {
         isWindowMaximised().then(setIsMaximised);
         return onWindowMaximiseChange(setIsMaximised);
     }, [isWindowsOrLinux]);
-
-    const defaultLogo = withBasePath(effectiveTheme === 'dark' ? '/logo.svg' : '/logo-dark.svg');
-    const configuredLogo =
-        effectiveTheme === 'dark' ? config?.logoDarkUrl || '' : config?.logoLightUrl || '';
-    const logoSrc = configuredLogo || defaultLogo;
 
     const libraries =
         views?.Items?.filter((lib) =>
@@ -922,10 +921,7 @@ const TopBar = ({ overlay = false }: { overlay?: boolean }) => {
                     {/* Logo */}
                     {config?.showLogoInTopBar !== false && (
                         <Link to="/" className="flex items-center shrink-0">
-                            <Avatar className="h-6 w-6 p-0.5 rounded-md">
-                                <AvatarImage src={logoSrc} alt="logo" />
-                                <AvatarFallback className="rounded-md text-xs">PE</AvatarFallback>
-                            </Avatar>
+                            <ServerLogo className="h-6 w-6 md:h-7 md:w-7" />
                         </Link>
                     )}
 
