@@ -24,7 +24,7 @@
         "i18next": "^26.3.1",
         "jassub": "^2.5.21",
         "lucide-react": "^1.31.0",
-        "react-i18next": "^17.0.8",
+        "react-i18next": "^18.0.3",
         "react-qr-code": "^2.2.0",
         "shadcn": "^4.23.0",
         "tailwind-merge": "^3.7.1",
