@@ -59,7 +59,7 @@
         "react-easy-crop": "^6.2.4",
         "react-i18next": "^17.0.8",
         "react-qr-code": "^2.2.0",
-        "react-router": "^8.3.0",
+        "react-router": "^8.5.1",
         "react-router-dom": "^7.18.2",
         "sonner": "^2.0.7",
         "tailwind-merge": "^3.6.0",
