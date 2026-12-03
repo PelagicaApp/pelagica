@@ -1,6 +1,6 @@
 import type { FolderStorageDto, SystemStorageDto } from '@jellyfin/sdk/lib/generated-client/models';
 import { useTranslation } from 'react-i18next';
-import { useSystemStorage } from '@pelagica/core';
+import { formatBytes, useSystemStorage } from '@pelagica/core';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
@@ -13,23 +13,6 @@ const FOLDERS: { key: Exclude<keyof SystemStorageDto, 'Libraries'>; labelKey: st
     { key: 'LogFolder', labelKey: 'path_logs' },
     { key: 'WebFolder', labelKey: 'path_web' },
 ];
-
-const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte', 'petabyte'];
-
-const formatBytes = (bytes: number, locale: string) => {
-    let value = bytes;
-    let unit = 0;
-    while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
-        value /= 1024;
-        unit++;
-    }
-    return new Intl.NumberFormat(locale, {
-        style: 'unit',
-        unit: BYTE_UNITS[unit],
-        unitDisplay: 'short',
-        maximumFractionDigits: value < 10 ? 1 : 0,
-    }).format(value);
-};
 
 const FolderRow = ({ label, folder }: { label: string; folder: FolderStorageDto }) => {
     const { t, i18n } = useTranslation('admin');

@@ -4,7 +4,13 @@ import { Trash2, Users } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import type { DeviceInfoDto } from '@jellyfin/sdk/lib/generated-client/models';
-import { getDeviceId, useCurrentUser, useDeleteDevice, useDevices } from '@pelagica/core';
+import {
+    formatRelativeTime,
+    getDeviceId,
+    useCurrentUser,
+    useDeleteDevice,
+    useDevices,
+} from '@pelagica/core';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +25,6 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { ActivityRowsSkeleton } from './components/ActivityEntryRow';
-import { formatRelative } from './formatRelative';
 import { DeviceIcon } from './components/DeviceIcon';
 import { UserFilterSelect } from './components/UserFilterSelect';
 
@@ -88,7 +93,6 @@ const AdminDevicesPage = () => {
         setSearchParams(value === ALL ? {} : { user: value }, { replace: true });
     const currentDeviceId = getDeviceId();
     const { data: currentUser } = useCurrentUser();
-    const rtf = new Intl.RelativeTimeFormat(i18n.language, { numeric: 'auto' });
 
     const sorted = useMemo(
         () =>
@@ -157,7 +161,10 @@ const AdminDevicesPage = () => {
                                             {[
                                                 device.LastUserName,
                                                 device.DateLastActivity &&
-                                                    formatRelative(device.DateLastActivity, rtf),
+                                                    formatRelativeTime(
+                                                        device.DateLastActivity,
+                                                        i18n.language
+                                                    ),
                                             ]
                                                 .filter(Boolean)
                                                 .join(' · ')}

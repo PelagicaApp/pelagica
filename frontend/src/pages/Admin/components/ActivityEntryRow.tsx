@@ -2,13 +2,10 @@ import type { ReactNode } from 'react';
 import type { ActivityLogEntry } from '@jellyfin/sdk/lib/generated-client/models';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Info, TriangleAlert } from 'lucide-react';
-import { getUserProfileImageUrl } from '@pelagica/core';
+import { EMPTY_GUID, formatRelativeTime, getUserProfileImageUrl } from '@pelagica/core';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { formatRelative } from '../formatRelative';
-
-export const EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
 
 const EntryIcon = ({ entry }: { entry: ActivityLogEntry }) => {
     const severity = entry.Severity;
@@ -38,7 +35,6 @@ export const ActivityEntryRow = ({
     children?: ReactNode;
 }) => {
     const { i18n } = useTranslation('admin');
-    const rtf = new Intl.RelativeTimeFormat(i18n.language, { numeric: 'auto' });
     const isError = entry.Severity === 'Error' || entry.Severity === 'Critical';
 
     return (
@@ -61,7 +57,7 @@ export const ActivityEntryRow = ({
                         title={new Date(entry.Date).toLocaleString(i18n.language)}
                         className="text-xs text-muted-foreground"
                     >
-                        {formatRelative(entry.Date, rtf)}
+                        {formatRelativeTime(entry.Date, i18n.language)}
                     </time>
                 )}
                 {children}
