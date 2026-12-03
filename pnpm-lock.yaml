@@ -222,8 +222,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2(axios@1.20.0(debug@4.4.3))
       '@pelagica/i18n':
-        specifier: ^1.1.2
-        version: 1.1.2
+        specifier: ^1.1.3
+        version: 1.1.3
       '@tanstack/react-query':
         specifier: ^5.101.0
         version: 5.104.5(@types/react@19.2.18)(react@19.2.8)
@@ -916,8 +916,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@pelagica/i18n@1.1.2':
-    resolution: {integrity: sha512-gdFuMJFLqBZB1Ou0+TncWZy7XtcveCt0R3iqUuJtcdOf85yJ47qArMMqVP9GYvpK9oL2TZLFUBnv45Q1ac61Sg==}
+  '@pelagica/i18n@1.1.3':
+    resolution: {integrity: sha512-ylpKz8bAGapkQTeA6ToFQ6xNrb5mgU6NpsR4/JpKGjMT2KZr6PxVeCId7Vx9cUYvmbRIn0Om2VCHAD9CXy7Fsg==}
     engines: {node: '>=22.18'}
 
   '@radix-ui/number@1.1.3':
@@ -4365,7 +4365,7 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.93.0':
     optional: true
 
-  '@pelagica/i18n@1.1.2': {}
+  '@pelagica/i18n@1.1.3': {}
 
   '@radix-ui/number@1.1.3': {}
 
