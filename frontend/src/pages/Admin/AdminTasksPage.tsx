@@ -1,39 +1,16 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Play, Square } from 'lucide-react';
-import { toast } from 'sonner';
 import type { TaskInfo } from '@jellyfin/sdk/lib/generated-client/models';
-import {
-    formatDuration,
-    formatRelativeTime,
-    useScheduledTasks,
-    useStartTask,
-    useStopTask,
-} from '@pelagica/core';
-import { Button } from '@/components/ui/button';
+import { formatDuration, formatRelativeTime, useScheduledTasks } from '@pelagica/core';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
+import { TaskActionButton } from './components/TaskActionButton';
+import { TaskProgress } from './components/TaskProgress';
 
 const TaskStatus = ({ task }: { task: TaskInfo }) => {
     const { t, i18n } = useTranslation('admin');
 
-    if (task.State === 'Running') {
-        const progress = task.CurrentProgressPercentage ?? 0;
-        return (
-            <div className="flex items-center gap-2">
-                <div className="h-1.5 flex-1 max-w-64 rounded-full bg-accent overflow-hidden">
-                    <div
-                        className="h-full rounded-full bg-primary transition-[width] duration-500"
-                        style={{ width: `${progress}%` }}
-                    />
-                </div>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                    {Math.round(progress)}%
-                </span>
-            </div>
-        );
-    }
+    if (task.State === 'Running') return <TaskProgress task={task} className="max-w-72" />;
 
     if (task.State === 'Cancelling')
         return <span className="text-xs text-muted-foreground">{t('task_cancelling')}</span>;
@@ -66,50 +43,20 @@ const TaskStatus = ({ task }: { task: TaskInfo }) => {
     );
 };
 
-const TaskRow = ({ task }: { task: TaskInfo }) => {
-    const { t } = useTranslation('admin');
-    const start = useStartTask();
-    const stop = useStopTask();
-    const isRunning = task.State === 'Running';
-    const isCancelling = task.State === 'Cancelling';
-
-    const onClick = () => {
-        if (!task.Id) return;
-        if (isRunning) stop.mutate(task.Id, { onError: () => toast.error(t('task_stop_failed')) });
-        else start.mutate(task.Id, { onError: () => toast.error(t('task_start_failed')) });
-    };
-
-    return (
-        <li className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
-            <div className="flex flex-col gap-1 min-w-0 flex-1">
-                <span className="text-sm font-medium">{task.Name}</span>
-                {task.Description && (
-                    <span className="text-xs text-muted-foreground line-clamp-2">
-                        {task.Description}
-                    </span>
-                )}
-                <TaskStatus task={task} />
-            </div>
-            <Button
-                variant="outline"
-                size="icon-sm"
-                className="rounded-full shrink-0"
-                disabled={isCancelling || start.isPending || stop.isPending}
-                onClick={onClick}
-                aria-label={isRunning ? t('task_stop') : t('task_start')}
-                title={isRunning ? t('task_stop') : t('task_start')}
-            >
-                {start.isPending || stop.isPending ? (
-                    <Spinner />
-                ) : isRunning ? (
-                    <Square className="fill-current" />
-                ) : (
-                    <Play className="fill-current" />
-                )}
-            </Button>
-        </li>
-    );
-};
+const TaskRow = ({ task }: { task: TaskInfo }) => (
+    <li className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+        <div className="flex flex-col gap-1 min-w-0 flex-1">
+            <span className="text-sm font-medium">{task.Name}</span>
+            {task.Description && (
+                <span className="text-xs text-muted-foreground line-clamp-2">
+                    {task.Description}
+                </span>
+            )}
+            <TaskStatus task={task} />
+        </div>
+        <TaskActionButton task={task} />
+    </li>
+);
 
 const AdminTasksPage = () => {
     const { t } = useTranslation('admin');
