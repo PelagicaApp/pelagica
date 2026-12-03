@@ -44,6 +44,7 @@ export * from './hooks/playlist/usePlaylists';
 export * from './hooks/playlist/useRemoveFromPlaylist';
 export * from './hooks/playlist/useMovePlaylistItem';
 export * from './hooks/admin/useActivityLog';
+export * from './hooks/admin/useDevices';
 export * from './hooks/admin/useItemCounts';
 export * from './hooks/admin/useItemSeries';
 export * from './hooks/admin/useServerActions';

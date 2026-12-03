@@ -2,28 +2,13 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Server, Users } from 'lucide-react';
-import {
-    getUserProfileImageUrl,
-    useInfiniteActivityLog,
-    useItemSeries,
-    useUsers,
-} from '@pelagica/core';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useInfiniteActivityLog, useItemSeries } from '@pelagica/core';
 import { Button } from '@/components/ui/button';
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectLabel,
-    SelectSeparator,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { ActivityRowsSkeleton } from './components/ActivityEntryRow';
 import { ActivityChainRow } from './components/ActivityChainRow';
 import { groupActivityChains } from './activityChains';
+import { UserFilterSelect } from './components/UserFilterSelect';
 
 const ALL = 'all';
 const SYSTEM = 'system';
@@ -32,7 +17,6 @@ const AdminActivityPage = () => {
     const { t } = useTranslation('admin');
     const [searchParams, setSearchParams] = useSearchParams();
     const filter = searchParams.get('user') ?? ALL;
-    const { data: users } = useUsers();
 
     const hasUserId = filter === ALL ? undefined : filter !== SYSTEM;
     const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
@@ -67,45 +51,14 @@ const AdminActivityPage = () => {
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <h1 className="text-2xl font-semibold">{t('activity')}</h1>
 
-                <Select value={filter} onValueChange={setFilter}>
-                    <SelectTrigger className="w-56 rounded-full">
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value={ALL}>
-                            <Users className="text-muted-foreground" />
-                            {t('activity_filter_all')}
-                        </SelectItem>
-                        <SelectItem value={SYSTEM}>
-                            <Server className="text-muted-foreground" />
-                            {t('activity_filter_system')}
-                        </SelectItem>
-                        {users && users.length > 0 && (
-                            <>
-                                <SelectSeparator />
-                                <SelectGroup>
-                                    <SelectLabel>{t('users')}</SelectLabel>
-                                    {users.map((user) => (
-                                        <SelectItem key={user.Id} value={user.Id!}>
-                                            <Avatar className="h-5 w-5">
-                                                <AvatarImage
-                                                    src={getUserProfileImageUrl(
-                                                        user.Id!,
-                                                        user.PrimaryImageTag
-                                                    )}
-                                                />
-                                                <AvatarFallback className="text-[10px]">
-                                                    {user.Name?.charAt(0).toUpperCase()}
-                                                </AvatarFallback>
-                                            </Avatar>
-                                            {user.Name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            </>
-                        )}
-                    </SelectContent>
-                </Select>
+                <UserFilterSelect
+                    value={filter}
+                    onValueChange={setFilter}
+                    options={[
+                        { value: ALL, label: t('activity_filter_all'), icon: Users },
+                        { value: SYSTEM, label: t('activity_filter_system'), icon: Server },
+                    ]}
+                />
             </div>
 
             <section className="rounded-2xl border border-border bg-background/60 backdrop-blur shadow-sm p-4 flex flex-col gap-4">

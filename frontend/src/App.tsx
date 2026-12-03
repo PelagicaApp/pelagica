@@ -40,6 +40,7 @@ const LivetvPage = lazy(() => import('./pages/Live/LiveTvPage.tsx'));
 const AdminLayout = lazy(() => import('./pages/Admin/AdminLayout.tsx'));
 const AdminDashboardPage = lazy(() => import('./pages/Admin/AdminDashboardPage.tsx'));
 const AdminActivityPage = lazy(() => import('./pages/Admin/AdminActivityPage.tsx'));
+const AdminDevicesPage = lazy(() => import('./pages/Admin/AdminDevicesPage.tsx'));
 const AdminPlaceholderPage = lazy(() => import('./pages/Admin/AdminPlaceholderPage.tsx'));
 
 const queryClient = new QueryClient();
@@ -113,6 +114,10 @@ export default function App() {
                                                 <Route
                                                     path="activity"
                                                     element={<AdminActivityPage />}
+                                                />
+                                                <Route
+                                                    path="devices"
+                                                    element={<AdminDevicesPage />}
                                                 />
                                                 <Route
                                                     path="*"

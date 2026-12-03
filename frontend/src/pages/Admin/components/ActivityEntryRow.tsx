@@ -6,25 +6,9 @@ import { getUserProfileImageUrl } from '@pelagica/core';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { formatRelative } from '../formatRelative';
 
 export const EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
-
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['year', 365 * 24 * 60 * 60],
-    ['month', 30 * 24 * 60 * 60],
-    ['week', 7 * 24 * 60 * 60],
-    ['day', 24 * 60 * 60],
-    ['hour', 60 * 60],
-    ['minute', 60],
-];
-
-const formatRelative = (date: string, rtf: Intl.RelativeTimeFormat) => {
-    const seconds = (new Date(date).getTime() - Date.now()) / 1000;
-    for (const [unit, size] of UNITS) {
-        if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
-    }
-    return rtf.format(0, 'minute');
-};
 
 const EntryIcon = ({ entry }: { entry: ActivityLogEntry }) => {
     const severity = entry.Severity;
