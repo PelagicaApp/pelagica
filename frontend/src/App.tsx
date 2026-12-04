@@ -42,6 +42,8 @@ const AdminDashboardPage = lazy(() => import('./pages/Admin/AdminDashboardPage.t
 const AdminActivityPage = lazy(() => import('./pages/Admin/AdminActivityPage.tsx'));
 const AdminDevicesPage = lazy(() => import('./pages/Admin/AdminDevicesPage.tsx'));
 const AdminTasksPage = lazy(() => import('./pages/Admin/AdminTasksPage.tsx'));
+const AdminUsersPage = lazy(() => import('./pages/Admin/AdminUsersPage.tsx'));
+const AdminUserPage = lazy(() => import('./pages/Admin/AdminUserPage.tsx'));
 const AdminPlaceholderPage = lazy(() => import('./pages/Admin/AdminPlaceholderPage.tsx'));
 
 const queryClient = new QueryClient();
@@ -121,6 +123,11 @@ export default function App() {
                                                     element={<AdminDevicesPage />}
                                                 />
                                                 <Route path="tasks" element={<AdminTasksPage />} />
+                                                <Route path="users" element={<AdminUsersPage />} />
+                                                <Route
+                                                    path="users/:userId"
+                                                    element={<AdminUserPage />}
+                                                />
                                                 <Route
                                                     path="*"
                                                     element={<AdminPlaceholderPage />}
