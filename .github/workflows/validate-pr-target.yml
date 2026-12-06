@@ -10,12 +10,20 @@ jobs:
 
     steps:
       - name: Check PR branch rules
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
-          BASE="${{ github.event.pull_request.base.ref }}"
-          HEAD="${{ github.event.pull_request.head.ref }}"
-
           echo "Head: $HEAD"
           echo "Base: $BASE"
+
+          # Dependabot security PRs always open against main; the
+          # "Retarget Dependabot PRs" workflow moves them to develop.
+          if [[ "$BASE" == "main" && "$AUTHOR" == "dependabot[bot]" ]]; then
+            echo "Dependabot PR on main: will be retargeted to develop."
+            exit 0
+          fi
 
           if [[ "$BASE" == "main" && "$HEAD" != "develop" ]]; then
             echo "::error::Only PRs from develop may target main."
