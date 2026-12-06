@@ -23,14 +23,36 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { ActivityRowsSkeleton } from './components/ActivityEntryRow';
 import { DeviceIcon } from './components/DeviceIcon';
 import { UserFilterSelect } from './components/UserFilterSelect';
 
 const ALL = 'all';
 
 const deviceName = (device: DeviceInfoDto) => device.CustomName || device.Name || '';
+
+const DevicesSkeleton = ({ rows = 8 }: { rows?: number }) => (
+    <ul className="flex flex-col divide-y divide-border">
+        {Array.from({ length: rows }).map((_, i) => (
+            <li key={i} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <Skeleton className="h-9 w-9 rounded-full shrink-0" />
+                <div className="flex flex-col flex-1 min-w-0">
+                    <div className="h-5 flex items-center">
+                        <Skeleton className="h-3.5 w-40 max-w-3/5" />
+                    </div>
+                    <div className="h-4 flex items-center">
+                        <Skeleton className="h-3 w-28 max-w-2/5" />
+                    </div>
+                    <div className="h-4 flex items-center">
+                        <Skeleton className="h-3 w-36 max-w-1/2" />
+                    </div>
+                </div>
+                <Skeleton className="size-8 rounded-full shrink-0" />
+            </li>
+        ))}
+    </ul>
+);
 
 const DeleteDeviceButton = ({ device }: { device: DeviceInfoDto }) => {
     const { t } = useTranslation('admin');
@@ -118,7 +140,7 @@ const AdminDevicesPage = () => {
             </div>
 
             <section className="rounded-2xl border border-border bg-background/60 backdrop-blur shadow-sm p-4 flex flex-col gap-4">
-                {isLoading && <ActivityRowsSkeleton rows={8} />}
+                {isLoading && <DevicesSkeleton />}
 
                 {isError && <p className="text-sm text-muted-foreground">{t('devices_error')}</p>}
 
