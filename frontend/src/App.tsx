@@ -44,6 +44,8 @@ const AdminDevicesPage = lazy(() => import('./pages/Admin/AdminDevicesPage.tsx')
 const AdminTasksPage = lazy(() => import('./pages/Admin/AdminTasksPage.tsx'));
 const AdminUsersPage = lazy(() => import('./pages/Admin/AdminUsersPage.tsx'));
 const AdminUserPage = lazy(() => import('./pages/Admin/AdminUserPage.tsx'));
+const AdminLibrariesPage = lazy(() => import('./pages/Admin/AdminLibrariesPage.tsx'));
+const AdminLibraryPage = lazy(() => import('./pages/Admin/AdminLibraryPage.tsx'));
 const AdminPlaceholderPage = lazy(() => import('./pages/Admin/AdminPlaceholderPage.tsx'));
 
 const queryClient = new QueryClient();
@@ -127,6 +129,14 @@ export default function App() {
                                                 <Route
                                                     path="users/:userId"
                                                     element={<AdminUserPage />}
+                                                />
+                                                <Route
+                                                    path="libraries"
+                                                    element={<AdminLibrariesPage />}
+                                                />
+                                                <Route
+                                                    path="libraries/:libraryId"
+                                                    element={<AdminLibraryPage />}
                                                 />
                                                 <Route
                                                     path="*"

@@ -64,7 +64,7 @@ const AddUserButton = () => {
             }}
         >
             <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="rounded-full">
+                <Button variant="outline" size="sm">
                     <UserPlus />
                     {t('user_add')}
                 </Button>

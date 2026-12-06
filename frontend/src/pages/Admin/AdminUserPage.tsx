@@ -34,7 +34,7 @@ const DeleteUserButton = ({ user }: { user: UserDto }) => {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="rounded-full">
+                <Button variant="outline" size="sm">
                     <Trash2 />
                     {t('user_delete')}
                 </Button>

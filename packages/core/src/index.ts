@@ -47,6 +47,7 @@ export * from './hooks/admin/useActivityLog';
 export * from './hooks/admin/useDevices';
 export * from './hooks/admin/useItemCounts';
 export * from './hooks/admin/useItemSeries';
+export * from './hooks/admin/useLibraries';
 export * from './hooks/admin/useParentalRatings';
 export * from './hooks/admin/useScheduledTasks';
 export * from './hooks/admin/useServerActions';
