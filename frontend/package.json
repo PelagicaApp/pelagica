@@ -57,7 +57,7 @@
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
         "react-easy-crop": "^6.2.5",
-        "react-i18next": "^17.0.8",
+        "react-i18next": "^18.0.3",
         "react-qr-code": "^2.2.0",
         "react-router": "^8.5.1",
         "react-router-dom": "^7.18.2",
