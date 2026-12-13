@@ -8,6 +8,7 @@ import {
     PlayCircle,
     Plug,
     Settings,
+    Tv,
     Users,
     type LucideIcon,
 } from 'lucide-react';
@@ -48,6 +49,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             { to: '/admin/users', labelKey: 'users', icon: Users },
             { to: '/admin/libraries', labelKey: 'libraries', icon: Folders },
             { to: '/admin/playback', labelKey: 'playback', icon: PlayCircle },
+            { to: '/admin/livetv', labelKey: 'livetv', icon: Tv },
             { to: '/admin/plugins', labelKey: 'plugins', icon: Plug },
             { to: '/admin/tasks', labelKey: 'scheduled_tasks', icon: ClockArrowUp },
         ],

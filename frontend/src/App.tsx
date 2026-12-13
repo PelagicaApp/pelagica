@@ -52,6 +52,7 @@ const AdminLibraryDisplayPage = lazy(() => import('./pages/Admin/AdminLibraryDis
 const AdminLibraryMetadataPage = lazy(() => import('./pages/Admin/AdminLibraryMetadataPage.tsx'));
 const AdminLibraryNfoPage = lazy(() => import('./pages/Admin/AdminLibraryNfoPage.tsx'));
 const AdminPlaybackPage = lazy(() => import('./pages/Admin/AdminPlaybackPage.tsx'));
+const AdminLiveTvPage = lazy(() => import('./pages/Admin/AdminLiveTvPage.tsx'));
 const AdminGeneralPage = lazy(() => import('./pages/Admin/AdminGeneralPage.tsx'));
 const AdminPlaceholderPage = lazy(() => import('./pages/Admin/AdminPlaceholderPage.tsx'));
 
@@ -181,6 +182,10 @@ export default function App() {
                                                 <Route
                                                     path="playback"
                                                     element={<AdminPlaybackPage />}
+                                                />
+                                                <Route
+                                                    path="livetv"
+                                                    element={<AdminLiveTvPage />}
                                                 />
                                                 <Route
                                                     path="*"

@@ -5,6 +5,7 @@ import { getLocalizationApi } from '@jellyfin/sdk/lib/utils/api/localization-api
 import type {
     BrandingOptionsDto,
     EncodingOptions,
+    LiveTvOptions,
     MetadataConfiguration,
     ServerConfiguration,
     XbmcMetadataOptions,
@@ -15,6 +16,7 @@ import { getRetryConfig } from '../../utils/authErrorHandler';
 export interface NamedConfigurations {
     branding: BrandingOptionsDto;
     encoding: EncodingOptions;
+    livetv: LiveTvOptions;
     metadata: MetadataConfiguration;
     xbmcmetadata: XbmcMetadataOptions;
 }
@@ -24,7 +26,7 @@ export type NamedConfigurationKey = keyof NamedConfigurations;
 export type ConfigPatch<T> = Partial<T> | ((current: T) => Partial<T>);
 
 const serverConfigKey = () => ['admin', 'serverConfiguration', getServerUrl()];
-const namedConfigKey = (key: string) => ['admin', 'namedConfiguration', getServerUrl(), key];
+export const namedConfigKey = (key: string) => ['admin', 'namedConfiguration', getServerUrl(), key];
 
 export function useServerConfiguration() {
     return useQuery({
