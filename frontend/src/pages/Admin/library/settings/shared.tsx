@@ -4,6 +4,7 @@ import { FolderOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
     Select,
     SelectContent,
@@ -194,6 +195,41 @@ export const PathField = ({
             </div>
             {description && <p className="text-xs text-muted-foreground">{description}</p>}
             <FolderBrowserDialog open={browsing} onOpenChange={setBrowsing} onSelect={commit} />
+        </div>
+    );
+};
+
+/** Multi-line text input that saves when it loses focus. */
+export const TextAreaField = ({
+    label,
+    description,
+    value,
+    monospace = false,
+    onCommit,
+}: {
+    label: string;
+    description?: string;
+    value: string;
+    monospace?: boolean;
+    onCommit: (value: string) => void;
+}) => {
+    const id = useId();
+    const [draft, setDraft] = useState<string | null>(null);
+    return (
+        <div className="flex flex-col gap-2">
+            <Label htmlFor={id}>{label}</Label>
+            <Textarea
+                id={id}
+                value={draft ?? value}
+                onChange={(e) => setDraft(e.target.value)}
+                onBlur={() => {
+                    if (draft !== null && draft !== value) onCommit(draft);
+                    setDraft(null);
+                }}
+                className={monospace ? 'font-mono text-xs max-h-96' : 'max-h-64'}
+                spellCheck={!monospace}
+            />
+            {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>
     );
 };

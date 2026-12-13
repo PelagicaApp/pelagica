@@ -1,7 +1,9 @@
 import { getApi } from '../../api/getApi';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
+import { getLocalizationApi } from '@jellyfin/sdk/lib/utils/api/localization-api';
 import type {
+    BrandingOptionsDto,
     EncodingOptions,
     MetadataConfiguration,
     ServerConfiguration,
@@ -11,6 +13,7 @@ import { getServerUrl } from '../../utils/localstorageCredentials';
 import { getRetryConfig } from '../../utils/authErrorHandler';
 
 export interface NamedConfigurations {
+    branding: BrandingOptionsDto;
     encoding: EncodingOptions;
     metadata: MetadataConfiguration;
     xbmcmetadata: XbmcMetadataOptions;
@@ -50,7 +53,8 @@ export function useNamedConfiguration<K extends NamedConfigurationKey>(key: K) {
 
 function useOptimisticConfigUpdate<T extends object>(
     queryKey: () => unknown[],
-    save: (config: T) => Promise<unknown>
+    save: (config: T) => Promise<unknown>,
+    alsoInvalidate: unknown[][] = []
 ) {
     const queryClient = useQueryClient();
     return useMutation({
@@ -71,7 +75,10 @@ function useOptimisticConfigUpdate<T extends object>(
         onError: (_error, _patch, context) => {
             if (context?.previous) queryClient.setQueryData(queryKey(), context.previous);
         },
-        onSettled: () => queryClient.invalidateQueries({ queryKey: queryKey() }),
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: queryKey() });
+            alsoInvalidate.forEach((key) => queryClient.invalidateQueries({ queryKey: key }));
+        },
     });
 }
 
@@ -84,6 +91,24 @@ export function useUpdateServerConfiguration() {
 export function useUpdateNamedConfiguration<K extends NamedConfigurationKey>(key: K) {
     return useOptimisticConfigUpdate<NamedConfigurations[K]>(
         () => namedConfigKey(key),
-        (body) => getSystemApi(getApi()).updateNamedConfiguration({ key, body })
+        (body) =>
+            key === 'branding'
+                ? getSystemApi(getApi()).updateBrandingConfiguration({
+                      brandingOptionsDto: body as BrandingOptionsDto,
+                  })
+                : getSystemApi(getApi()).updateNamedConfiguration({ key, body }),
+        key === 'branding' ? [['serverBranding']] : []
     );
+}
+
+export function useServerLocalizationOptions() {
+    return useQuery({
+        queryKey: ['admin', 'localizationOptions', getServerUrl()],
+        queryFn: async () => {
+            const response = await getLocalizationApi(getApi()).getLocalizationOptions();
+            return response.data;
+        },
+        ...getRetryConfig(),
+        staleTime: Infinity,
+    });
 }
