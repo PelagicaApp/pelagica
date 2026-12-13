@@ -42,6 +42,7 @@ const AdminLayout = lazy(() => import('./pages/Admin/AdminLayout.tsx'));
 const AdminDashboardPage = lazy(() => import('./pages/Admin/AdminDashboardPage.tsx'));
 const AdminActivityPage = lazy(() => import('./pages/Admin/AdminActivityPage.tsx'));
 const AdminDevicesPage = lazy(() => import('./pages/Admin/AdminDevicesPage.tsx'));
+const AdminSessionsPage = lazy(() => import('./pages/Admin/AdminSessionsPage.tsx'));
 const AdminTasksPage = lazy(() => import('./pages/Admin/AdminTasksPage.tsx'));
 const AdminUsersPage = lazy(() => import('./pages/Admin/AdminUsersPage.tsx'));
 const AdminUserPage = lazy(() => import('./pages/Admin/AdminUserPage.tsx'));
@@ -133,6 +134,10 @@ export default function App() {
                                                 <Route
                                                     path="activity"
                                                     element={<AdminActivityPage />}
+                                                />
+                                                <Route
+                                                    path="sessions"
+                                                    element={<AdminSessionsPage />}
                                                 />
                                                 <Route
                                                     path="devices"

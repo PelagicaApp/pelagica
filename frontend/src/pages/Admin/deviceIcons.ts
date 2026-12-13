@@ -1,5 +1,4 @@
 import type { ComponentType } from 'react';
-import type { DeviceInfoDto } from '@jellyfin/sdk/lib/generated-client/models';
 import {
     SiAndroid,
     SiApple,
@@ -56,7 +55,12 @@ const RULES: [RegExp, IconComponent][] = [
     [/phone|mobile/, Smartphone],
 ];
 
-export const getDeviceIcon = (device: DeviceInfoDto): IconComponent => {
+export interface DeviceLike {
+    Name?: string | null;
+    AppName?: string | null;
+}
+
+export const getDeviceIcon = (device: DeviceLike): IconComponent => {
     const haystack = `${device.Name ?? ''} ${device.AppName ?? ''}`.toLowerCase();
     return RULES.find(([pattern]) => pattern.test(haystack))?.[1] ?? MonitorSmartphone;
 };

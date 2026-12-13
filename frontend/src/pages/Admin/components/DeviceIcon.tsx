@@ -1,7 +1,6 @@
 import { createElement } from 'react';
-import type { DeviceInfoDto } from '@jellyfin/sdk/lib/generated-client/models';
 import { cn } from '@/lib/utils';
-import { getDeviceIcon } from '../deviceIcons';
+import { getDeviceIcon, type DeviceLike } from '../deviceIcons';
 
-export const DeviceIcon = ({ device, className }: { device: DeviceInfoDto; className?: string }) =>
+export const DeviceIcon = ({ device, className }: { device: DeviceLike; className?: string }) =>
     createElement(getDeviceIcon(device), { className: cn('h-4 w-4', className) });

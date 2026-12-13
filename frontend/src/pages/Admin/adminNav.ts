@@ -3,6 +3,7 @@ import {
     ClockArrowUp,
     Folders,
     LayoutDashboard,
+    MonitorPlay,
     MonitorSmartphone,
     PlayCircle,
     Plug,
@@ -35,6 +36,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     {
         labelKey: 'category_monitoring',
         items: [
+            { to: '/admin/sessions', labelKey: 'sessions', icon: MonitorPlay },
             { to: '/admin/activity', labelKey: 'activity', icon: Activity },
             { to: '/admin/devices', labelKey: 'devices', icon: MonitorSmartphone },
         ],
