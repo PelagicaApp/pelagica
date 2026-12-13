@@ -11,7 +11,8 @@ import { useDeleteTheme } from '@pelagica/core';
 import { useCreateTheme } from '@pelagica/core';
 import JsonFileUpload from '@/components/JsonFileUpload';
 import { SelectInput } from '../components/SettingsInputs';
-import { SettingsSkeleton } from '../components/SettingsSkeleton';
+import { Skeleton } from '@/components/ui/skeleton';
+import { SettingsSection } from '../../Admin/library/settings/shared';
 
 export const ThemesTab = ({
     config,
@@ -39,7 +40,7 @@ export const ThemesTab = ({
         });
 
     return (
-        <div className="max-w-200">
+        <div className="flex flex-col gap-4">
             <Dialog
                 open={showThemeUploadDialog}
                 onOpenChange={() => setShowThemeUploadDialog(false)}
@@ -73,68 +74,73 @@ export const ThemesTab = ({
                 </DialogContent>
             </Dialog>
 
-            <h1 className="mb-2 mt-2 text-2xl font-bold leading-none tracking-tight">
-                {t('category_themes')}
-            </h1>
-            <p className="mb-4 text-sm text-muted-foreground">{t('themes_description')}</p>
+            <SettingsSection title={t('active_theme')} description={t('themes_description')}>
+                <SelectInput
+                    label={t('theme_selection_label')}
+                    options={themeSelectOptions}
+                    value={config.serverThemeId || ''}
+                    onChange={(value) =>
+                        saveConfig((prev) => ({
+                            ...prev,
+                            serverThemeId: value === '__DEFAULT__' ? undefined : value,
+                        }))
+                    }
+                    placeholder={t('select_theme_default')}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        onClick={() => setShowThemeUploadDialog(true)}
+                        variant="outline"
+                        size="sm"
+                    >
+                        <Plus />
+                        {t('upload_new_theme')}
+                    </Button>
+                    <Button variant="outline" size="sm" asChild>
+                        <Link to="/browse-themes">
+                            <Earth />
+                            {t('browse_themes')}
+                        </Link>
+                    </Button>
+                </div>
+            </SettingsSection>
 
-            <SelectInput
-                label={t('theme_selection_label')}
-                options={themeSelectOptions}
-                value={config.serverThemeId || ''}
-                onChange={(value) =>
-                    saveConfig((prev) => ({
-                        ...prev,
-                        serverThemeId: value === '__DEFAULT__' ? undefined : value,
-                    }))
-                }
-                placeholder={t('select_theme_default')}
-            />
-
-            <div className="flex items-center gap-3 mt-6">
-                <Button onClick={() => setShowThemeUploadDialog(true)} variant="outline">
-                    <Plus />
-                    {t('upload_new_theme')}
-                </Button>
-                <Button variant="outline" asChild>
-                    <Link to="/browse-themes">
-                        <Earth />
-                        {t('browse_themes')}
-                    </Link>
-                </Button>
-            </div>
-
-            {themesLoading ? (
-                <SettingsSkeleton />
-            ) : themes && themes.length > 0 ? (
-                <div className="space-y-3 mt-4">
-                    {themes.map((theme) => (
-                        <div
-                            key={theme.id}
-                            className="flex items-center justify-between rounded-lg border p-4"
-                        >
-                            <div className="flex flex-col">
-                                <span className="font-semibold">{theme.name}</span>
-                                <span className="text-xs text-muted-foreground">
-                                    v{theme.version} by {theme.author}
-                                </span>
-                            </div>
-                            <div>
+            <SettingsSection title={t('installed_themes')}>
+                {themesLoading ? (
+                    <div className="flex flex-col gap-2">
+                        {Array.from({ length: 2 }).map((_, i) => (
+                            <Skeleton key={i} className="h-12 w-full rounded-xl" />
+                        ))}
+                    </div>
+                ) : themes && themes.length > 0 ? (
+                    <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
+                        {themes.map((theme) => (
+                            <li key={theme.id} className="flex items-center gap-2 py-1.5 pl-3 pr-1">
+                                <div className="flex flex-col flex-1 min-w-0">
+                                    <span className="text-sm font-medium truncate">
+                                        {theme.name}
+                                    </span>
+                                    <span className="text-xs text-muted-foreground truncate">
+                                        v{theme.version} by {theme.author}
+                                    </span>
+                                </div>
                                 <Button
-                                    variant="outline"
-                                    size="icon"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    className="rounded-full text-muted-foreground hover:text-destructive"
+                                    aria-label={t('delete_theme')}
                                     onClick={() => deleteTheme(theme.id)}
                                     disabled={isDeletingTheme}
                                 >
                                     <Trash2 />
                                 </Button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <p className="text-sm text-muted-foreground mt-4">{t('no_themes_installed')}</p>
-            )}
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="text-sm text-muted-foreground">{t('no_themes_installed')}</p>
+                )}
+            </SettingsSection>
         </div>
     );
 };

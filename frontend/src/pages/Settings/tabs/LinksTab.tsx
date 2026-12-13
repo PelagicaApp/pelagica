@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import type { AppConfig, ConfigLink } from '@pelagica/core';
 import { LinkRow } from '../components/LinkRow';
+import { SettingsSection } from '../../Admin/library/settings/shared';
 
 export const LinksTab = ({
     config,
@@ -28,43 +29,40 @@ export const LinksTab = ({
     };
 
     return (
-        <div className="max-w-200">
-            <h1 className="mb-2 mt-2 text-2xl font-bold leading-none tracking-tight">
-                {t('category_links')}
-            </h1>
-            <p className="mb-4 text-sm text-muted-foreground">{t('links_description')}</p>
-
-            <div className="space-y-3">
+        <div className="flex flex-col gap-4">
+            <SettingsSection title={t('links_list')} description={t('links_description')}>
                 {links.length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t('no_links_configured')}</p>
                 ) : (
-                    links.map((link, index) => (
-                        <LinkRow
-                            key={index}
-                            link={link}
-                            onChange={(updated) => {
-                                const next = [...links];
-                                next[index] = updated;
-                                saveConfig((prev) => ({ ...prev, links: next }));
-                            }}
-                            onDelete={() => updateLinks(links.filter((_, i) => i !== index))}
-                            onMoveUp={() => moveLink(index, -1)}
-                            onMoveDown={() => moveLink(index, 1)}
-                            canMoveUp={index > 0}
-                            canMoveDown={index < links.length - 1}
-                        />
-                    ))
+                    <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
+                        {links.map((link, index) => (
+                            <LinkRow
+                                key={index}
+                                link={link}
+                                onChange={(updated) => {
+                                    const next = [...links];
+                                    next[index] = updated;
+                                    saveConfig((prev) => ({ ...prev, links: next }));
+                                }}
+                                onDelete={() => updateLinks(links.filter((_, i) => i !== index))}
+                                onMoveUp={() => moveLink(index, -1)}
+                                onMoveDown={() => moveLink(index, 1)}
+                                canMoveUp={index > 0}
+                                canMoveDown={index < links.length - 1}
+                            />
+                        ))}
+                    </ul>
                 )}
-            </div>
-
-            <Button
-                onClick={() => updateLinks([...links, { url: '', text: '', icon: '' }])}
-                className="mt-4"
-                variant="outline"
-            >
-                <Plus />
-                {t('add_link')}
-            </Button>
+                <Button
+                    onClick={() => updateLinks([...links, { url: '', text: '', icon: '' }])}
+                    variant="outline"
+                    size="sm"
+                    className="self-start"
+                >
+                    <Plus />
+                    {t('add_link')}
+                </Button>
+            </SettingsSection>
         </div>
     );
 };

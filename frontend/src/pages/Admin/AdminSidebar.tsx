@@ -50,7 +50,7 @@ export const AdminSidebar = () => {
                 </div>
             </div>
 
-            <nav className="flex flex-col gap-0.5 overflow-y-auto">
+            <nav className="custom-scrollbar flex flex-col gap-0.5 overflow-y-auto">
                 {ADMIN_NAV.map((group, i) => (
                     <div key={i} className="flex flex-col gap-0.5">
                         {group.labelKey && (

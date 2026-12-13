@@ -170,6 +170,10 @@ export default function App() {
                                                 />
                                                 <Route path="pelagica" element={<SettingsPage />} />
                                                 <Route
+                                                    path="pelagica/:section"
+                                                    element={<SettingsPage />}
+                                                />
+                                                <Route
                                                     path="playback"
                                                     element={<AdminPlaybackPage />}
                                                 />

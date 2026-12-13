@@ -24,7 +24,6 @@ import {
     Music,
     Pencil,
     Search,
-    Settings,
     Settings2,
     ShieldUser,
     Square,

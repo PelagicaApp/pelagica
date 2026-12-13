@@ -10,6 +10,11 @@ import {
     Users,
     type LucideIcon,
 } from 'lucide-react';
+import {
+    PELAGICA_SETTINGS_SECTIONS,
+    pelagicaSettingsLabelKey,
+    pelagicaSettingsPath,
+} from '../Settings/sections';
 
 export interface AdminNavItem {
     to: string;
@@ -44,6 +49,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     },
     {
         labelKey: 'category_pelagica',
-        items: [{ to: '/admin/pelagica', labelKey: 'pelagica_settings', icon: Settings }],
+        items: PELAGICA_SETTINGS_SECTIONS.map(({ id, icon }) => ({
+            to: pelagicaSettingsPath(id),
+            labelKey: pelagicaSettingsLabelKey(id),
+            icon,
+            end: id === 'general',
+        })),
     },
 ];
