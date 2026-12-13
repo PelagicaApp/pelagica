@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { AddLibraryDialog } from './library/AddLibraryDialog';
 import { LibraryCard, LibraryCardsSkeleton } from './library/LibraryCard';
+import { LibrariesHeader } from './library/LibrariesHeader';
 
 const AdminLibrariesPage = () => {
     const { t } = useTranslation('admin');
@@ -20,26 +21,27 @@ const AdminLibrariesPage = () => {
 
     return (
         <div className="flex flex-col gap-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <h1 className="text-2xl font-semibold">{t('libraries')}</h1>
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={scanAll.isPending || sorted.length === 0}
-                        onClick={() =>
-                            scanAll.mutate(undefined, {
-                                onSuccess: () => toast.success(t('scan_started')),
-                                onError: () => toast.error(t('scan_failed')),
-                            })
-                        }
-                    >
-                        {scanAll.isPending ? <Spinner /> : <RefreshCw />}
-                        {t('scan_all_libraries')}
-                    </Button>
-                    <AddLibraryDialog />
-                </div>
-            </div>
+            <LibrariesHeader
+                actions={
+                    <>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={scanAll.isPending || sorted.length === 0}
+                            onClick={() =>
+                                scanAll.mutate(undefined, {
+                                    onSuccess: () => toast.success(t('scan_started')),
+                                    onError: () => toast.error(t('scan_failed')),
+                                })
+                            }
+                        >
+                            {scanAll.isPending ? <Spinner /> : <RefreshCw />}
+                            {t('scan_all_libraries')}
+                        </Button>
+                        <AddLibraryDialog />
+                    </>
+                }
+            />
 
             {isError && <p className="text-sm text-muted-foreground">{t('libraries_error')}</p>}
 

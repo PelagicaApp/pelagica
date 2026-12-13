@@ -1,13 +1,13 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { EmbeddedSubtitleOptions } from '@jellyfin/sdk/lib/generated-client/models';
-import { useAddLibraryPath, useCountries, useCultures, useRemoveLibraryPath } from '@pelagica/core';
+import { useAddLibraryPath, useRemoveLibraryPath } from '@pelagica/core';
 import { PolicySwitch } from '../../user/PolicySwitch';
 import { AddFolderInput } from '../AddFolderInput';
 import { FolderList } from '../FolderList';
 import { SelectField, SettingsSection, SwitchGroup, TextField } from './shared';
 import { getLibraryFeatures, NONE, type LibrarySettingsProps } from './features';
+import { useLocaleOptions } from './useLocaleOptions';
 
 const REFRESH_INTERVALS = [0, 30, 60, 90, 180, 365];
 const EMBEDDED_SUBTITLES: EmbeddedSubtitleOptions[] = [
@@ -61,42 +61,9 @@ const FoldersSection = ({ library }: Pick<LibrarySettingsProps, 'library'>) => {
 };
 
 export const LibraryGeneralTab = ({ library, options, update }: LibrarySettingsProps) => {
-    const { t, i18n } = useTranslation('admin');
+    const { t } = useTranslation('admin');
     const features = getLibraryFeatures(library.CollectionType);
-    const { data: cultures } = useCultures();
-    const { data: countries } = useCountries();
-
-    const languageOptions = useMemo(
-        () => [
-            { value: NONE, label: t('library_any') },
-            ...(cultures ?? [])
-                .filter((c) => c.TwoLetterISOLanguageName)
-                .sort((a, b) =>
-                    (a.DisplayName ?? '').localeCompare(b.DisplayName ?? '', i18n.language)
-                )
-                .map((c) => ({
-                    value: c.TwoLetterISOLanguageName!,
-                    label: c.DisplayName ?? c.Name ?? c.TwoLetterISOLanguageName!,
-                })),
-        ],
-        [cultures, t, i18n.language]
-    );
-
-    const countryOptions = useMemo(
-        () => [
-            { value: NONE, label: t('library_any') },
-            ...(countries ?? [])
-                .filter((c) => c.TwoLetterISORegionName)
-                .sort((a, b) =>
-                    (a.DisplayName ?? '').localeCompare(b.DisplayName ?? '', i18n.language)
-                )
-                .map((c) => ({
-                    value: c.TwoLetterISORegionName!,
-                    label: c.DisplayName ?? c.Name ?? c.TwoLetterISORegionName!,
-                })),
-        ],
-        [countries, t, i18n.language]
-    );
+    const { languageOptions, countryOptions } = useLocaleOptions({ withAny: true });
 
     return (
         <div className="flex flex-col gap-4">

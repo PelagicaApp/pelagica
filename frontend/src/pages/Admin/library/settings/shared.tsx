@@ -101,3 +101,28 @@ export const TextField = ({
         </div>
     );
 };
+
+/** Whole-number input that saves on blur or Enter. Invalid input reverts. */
+export const NumberField = ({
+    label,
+    description,
+    value,
+    min = 0,
+    onCommit,
+}: {
+    label: string;
+    description?: string;
+    value: number;
+    min?: number;
+    onCommit: (value: number) => void;
+}) => (
+    <TextField
+        label={label}
+        description={description}
+        value={String(value)}
+        onCommit={(raw) => {
+            const parsed = Number(raw.trim());
+            if (raw.trim() !== '' && Number.isInteger(parsed) && parsed >= min) onCommit(parsed);
+        }}
+    />
+);

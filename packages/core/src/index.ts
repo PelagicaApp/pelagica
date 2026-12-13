@@ -51,6 +51,7 @@ export * from './hooks/admin/useLibraries';
 export * from './hooks/admin/useParentalRatings';
 export * from './hooks/admin/useScheduledTasks';
 export * from './hooks/admin/useServerActions';
+export * from './hooks/admin/useServerConfiguration';
 export * from './hooks/admin/useSystemInfo';
 export * from './hooks/admin/useSystemStorage';
 export * from './hooks/admin/useUsers';
