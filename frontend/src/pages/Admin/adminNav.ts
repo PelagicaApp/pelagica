@@ -30,11 +30,13 @@ export interface AdminNavGroup {
 
 export const ADMIN_NAV: AdminNavGroup[] = [
     {
+        items: [{ to: '/admin', labelKey: 'dashboard', icon: LayoutDashboard, end: true }],
+    },
+    {
+        labelKey: 'category_monitoring',
         items: [
-            { to: '/admin', labelKey: 'dashboard', icon: LayoutDashboard, end: true },
             { to: '/admin/activity', labelKey: 'activity', icon: Activity },
             { to: '/admin/devices', labelKey: 'devices', icon: MonitorSmartphone },
-            { to: '/admin/tasks', labelKey: 'scheduled_tasks', icon: ClockArrowUp },
         ],
     },
     {
@@ -45,6 +47,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             { to: '/admin/libraries', labelKey: 'libraries', icon: Folders },
             { to: '/admin/playback', labelKey: 'playback', icon: PlayCircle },
             { to: '/admin/plugins', labelKey: 'plugins', icon: Plug },
+            { to: '/admin/tasks', labelKey: 'scheduled_tasks', icon: ClockArrowUp },
         ],
     },
     {

@@ -18,9 +18,9 @@ export const PELAGICA_SETTINGS_SECTIONS: {
     { id: 'general', icon: SlidersHorizontal },
     { id: 'homesections', icon: House },
     { id: 'itempage', icon: PanelsTopLeft },
+    { id: 'links', icon: Link },
     { id: 'branding', icon: Stamp },
     { id: 'themes', icon: Palette },
-    { id: 'links', icon: Link },
 ];
 
 export const PELAGICA_SETTINGS_PATH = '/admin/pelagica';
