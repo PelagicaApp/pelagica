@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import Page from '../Page';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAutoSaveConfig } from './useAutoSaveConfig';
 import { SettingsSkeleton } from './components/SettingsSkeleton';
@@ -16,12 +15,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { getServerUrl } from '@pelagica/core';
 
+const TABS = ['general', 'homesections', 'itempage', 'branding', 'themes', 'links'] as const;
+
 const SettingsPage = () => {
     const { t } = useTranslation('settings');
+    const { t: tAdmin } = useTranslation('admin');
     const { config, loading, error, saveConfig } = useAutoSaveConfig();
     const pluginStatus = usePelagicaPluginStatus();
     const [searchParams, setSearchParams] = useSearchParams();
-    const activeTab = searchParams.get('tab') || 'general';
+    const requested = searchParams.get('tab');
+    const activeTab = TABS.find((tab) => tab === requested) ?? 'general';
     const queryClient = useQueryClient();
 
     useEffect(() => {
@@ -29,25 +32,13 @@ const SettingsPage = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    if (loading || pluginStatus.status === 'checking') {
-        return (
-            <Page title={t('title')} requiresAuth>
-                <SettingsSkeleton />
-            </Page>
-        );
-    }
-
-    if (error || !config) {
-        return (
-            <Page title={t('title')} requiresAuth>
-                Error loading settings.
-            </Page>
-        );
-    }
-
-    if (pluginStatus.status !== 'active') {
-        return (
-            <Page title={t('title')} requireAdmin requiresAuth>
+    const content = () => {
+        if (loading || pluginStatus.status === 'checking') return <SettingsSkeleton />;
+        if (error || !config) {
+            return <p className="text-sm text-muted-foreground">{t('load_error')}</p>;
+        }
+        if (pluginStatus.status !== 'active') {
+            return (
                 <PluginRequiredNotice
                     status={pluginStatus.status}
                     installing={pluginStatus.installing}
@@ -55,20 +46,22 @@ const SettingsPage = () => {
                     onInstall={pluginStatus.install}
                     onRestart={pluginStatus.restart}
                 />
-            </Page>
-        );
-    }
-
-    return (
-        <Page title={t('title')} className="flex-1 flex flex-col" requireAdmin requiresAuth>
-            <Tabs defaultValue={activeTab} onValueChange={(val) => setSearchParams({ tab: val })}>
-                <TabsList>
-                    <TabsTrigger value="general">{t('category_general')}</TabsTrigger>
-                    <TabsTrigger value="homesections">{t('category_homesections')}</TabsTrigger>
-                    <TabsTrigger value="itempage">{t('category_itempage')}</TabsTrigger>
-                    <TabsTrigger value="branding">{t('category_branding')}</TabsTrigger>
-                    <TabsTrigger value="themes">{t('category_themes')}</TabsTrigger>
-                    <TabsTrigger value="links">{t('category_links')}</TabsTrigger>
+            );
+        }
+        return (
+            <Tabs
+                value={activeTab}
+                onValueChange={(value) =>
+                    setSearchParams(value === 'general' ? {} : { tab: value }, { replace: true })
+                }
+                className="flex flex-col gap-4"
+            >
+                <TabsList className="flex-wrap h-auto">
+                    {TABS.map((tab) => (
+                        <TabsTrigger key={tab} value={tab}>
+                            {t(`category_${tab}`)}
+                        </TabsTrigger>
+                    ))}
                 </TabsList>
                 <TabsContent value="general">
                     <GeneralTab config={config} saveConfig={saveConfig} />
@@ -89,7 +82,14 @@ const SettingsPage = () => {
                     <LinksTab config={config} saveConfig={saveConfig} />
                 </TabsContent>
             </Tabs>
-        </Page>
+        );
+    };
+
+    return (
+        <div className="flex flex-col gap-6">
+            <h1 className="text-2xl font-semibold">{tAdmin('pelagica_settings')}</h1>
+            {content()}
+        </div>
     );
 };
 

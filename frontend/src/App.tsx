@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { SearchProvider } from './context/SearchProvider.tsx';
 import { AdminItemDialogsProvider } from './context/AdminItemDialogsProvider.tsx';
 import { SeerrItemDialogProvider } from './context/SeerrItemDialogProvider.tsx';
@@ -23,6 +23,7 @@ const ItemPage = lazy(() => import('./pages/Item/ItemPage.tsx'));
 const PersonPage = lazy(() => import('./pages/Person/PersonPage.tsx'));
 const PlayerPage = lazy(() => import('./pages/Player/PlayerPage.tsx'));
 const SettingsPage = lazy(() => import('./pages/Settings/SettingsPage.tsx'));
+
 const SearchPage = lazy(() => import('./pages/Search/SearchPage.tsx'));
 const ThemeBrowserPage = lazy(() => import('./pages/ThemeBrowser/ThemeBrowserPage.tsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFound/NotFoundPage.tsx'));
@@ -52,6 +53,11 @@ const AdminLibraryNfoPage = lazy(() => import('./pages/Admin/AdminLibraryNfoPage
 const AdminPlaybackPage = lazy(() => import('./pages/Admin/AdminPlaybackPage.tsx'));
 const AdminGeneralPage = lazy(() => import('./pages/Admin/AdminGeneralPage.tsx'));
 const AdminPlaceholderPage = lazy(() => import('./pages/Admin/AdminPlaceholderPage.tsx'));
+
+const SettingsRedirect = () => {
+    const { search } = useLocation();
+    return <Navigate to={`/admin/pelagica${search}`} replace />;
+};
 
 const queryClient = new QueryClient();
 
@@ -93,7 +99,10 @@ export default function App() {
                                             />
                                             <Route path="/login" element={<LoginPage />} />
                                             <Route path="/play/:itemId" element={<PlayerPage />} />
-                                            <Route path="/settings" element={<SettingsPage />} />
+                                            <Route
+                                                path="/settings"
+                                                element={<SettingsRedirect />}
+                                            />
                                             <Route
                                                 path="/browse-themes"
                                                 element={<ThemeBrowserPage />}
@@ -159,6 +168,7 @@ export default function App() {
                                                     path="libraries/:libraryId"
                                                     element={<AdminLibraryPage />}
                                                 />
+                                                <Route path="pelagica" element={<SettingsPage />} />
                                                 <Route
                                                     path="playback"
                                                     element={<AdminPlaybackPage />}

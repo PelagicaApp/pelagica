@@ -738,12 +738,6 @@ const UserMenu = () => {
                                     {t('admin_dashboard')}
                                 </Link>
                             </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                                <Link to="/settings">
-                                    <Settings className="text-muted-foreground" />
-                                    {t('pelagica_config')}
-                                </Link>
-                            </DropdownMenuItem>
                         </>
                     )}
 

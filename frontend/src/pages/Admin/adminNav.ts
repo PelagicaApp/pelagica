@@ -44,6 +44,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     },
     {
         labelKey: 'category_pelagica',
-        items: [{ to: '/settings', labelKey: 'pelagica_settings', icon: Settings }],
+        items: [{ to: '/admin/pelagica', labelKey: 'pelagica_settings', icon: Settings }],
     },
 ];
