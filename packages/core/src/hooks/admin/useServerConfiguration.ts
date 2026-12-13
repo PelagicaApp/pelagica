@@ -2,6 +2,7 @@ import { getApi } from '../../api/getApi';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import type {
+    EncodingOptions,
     MetadataConfiguration,
     ServerConfiguration,
     XbmcMetadataOptions,
@@ -10,11 +11,14 @@ import { getServerUrl } from '../../utils/localstorageCredentials';
 import { getRetryConfig } from '../../utils/authErrorHandler';
 
 export interface NamedConfigurations {
+    encoding: EncodingOptions;
     metadata: MetadataConfiguration;
     xbmcmetadata: XbmcMetadataOptions;
 }
 
 export type NamedConfigurationKey = keyof NamedConfigurations;
+
+export type ConfigPatch<T> = Partial<T> | ((current: T) => Partial<T>);
 
 const serverConfigKey = () => ['admin', 'serverConfiguration', getServerUrl()];
 const namedConfigKey = (key: string) => ['admin', 'namedConfiguration', getServerUrl(), key];
@@ -50,10 +54,13 @@ function useOptimisticConfigUpdate<T extends object>(
 ) {
     const queryClient = useQueryClient();
     return useMutation({
-        onMutate: async (patch: Partial<T>) => {
+        onMutate: async (patch: ConfigPatch<T>) => {
             await queryClient.cancelQueries({ queryKey: queryKey() });
             const previous = queryClient.getQueryData<T>(queryKey());
-            if (previous) queryClient.setQueryData<T>(queryKey(), { ...previous, ...patch });
+            if (previous) {
+                const changes = typeof patch === 'function' ? patch(previous) : patch;
+                queryClient.setQueryData<T>(queryKey(), { ...previous, ...changes });
+            }
             return { previous };
         },
         mutationFn: async () => {

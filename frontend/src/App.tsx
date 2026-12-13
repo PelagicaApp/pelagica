@@ -49,6 +49,7 @@ const AdminLibraryPage = lazy(() => import('./pages/Admin/AdminLibraryPage.tsx')
 const AdminLibraryDisplayPage = lazy(() => import('./pages/Admin/AdminLibraryDisplayPage.tsx'));
 const AdminLibraryMetadataPage = lazy(() => import('./pages/Admin/AdminLibraryMetadataPage.tsx'));
 const AdminLibraryNfoPage = lazy(() => import('./pages/Admin/AdminLibraryNfoPage.tsx'));
+const AdminPlaybackPage = lazy(() => import('./pages/Admin/AdminPlaybackPage.tsx'));
 const AdminPlaceholderPage = lazy(() => import('./pages/Admin/AdminPlaceholderPage.tsx'));
 
 const queryClient = new QueryClient();
@@ -152,6 +153,10 @@ export default function App() {
                                                 <Route
                                                     path="libraries/:libraryId"
                                                     element={<AdminLibraryPage />}
+                                                />
+                                                <Route
+                                                    path="playback"
+                                                    element={<AdminPlaybackPage />}
                                                 />
                                                 <Route
                                                     path="*"
