@@ -1,1 +1,3 @@
-export type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
+import type { TFunction } from 'i18next';
+
+export type TranslateFn = TFunction;
