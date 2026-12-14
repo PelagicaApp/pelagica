@@ -257,7 +257,7 @@ export function RemoteControlManager() {
                 case 'GoHome':
                     return navigateRef.current('/');
                 case 'GoToSettings':
-                    return navigateRef.current('/settings');
+                    return navigateRef.current('/admin/pelagica');
                 case 'GoToSearch':
                     return navigateRef.current('/search');
             }

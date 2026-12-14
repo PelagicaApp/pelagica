@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef, useCallback, useId } from 'react';
+import { useState, useEffect, useRef, useCallback, useId, type ReactNode } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
+import { PolicySwitch } from '../../Admin/user/PolicySwitch';
 import {
     Select,
     SelectContent,
@@ -13,6 +13,24 @@ import { MultiSelect, type Option } from '@/components/ui/multi-select';
 import { cn } from '../../../lib/utils';
 
 const DEBOUNCE_MS = 600;
+
+const Field = ({
+    id,
+    label,
+    description,
+    children,
+}: {
+    id?: string;
+    label: string;
+    description?: string;
+    children: ReactNode;
+}) => (
+    <div className="flex flex-col gap-2">
+        <Label htmlFor={id}>{label}</Label>
+        {children}
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+    </div>
+);
 
 export const StringInput = ({
     label,
@@ -49,19 +67,17 @@ export const StringInput = ({
         }, DEBOUNCE_MS);
     }, []);
 
+    const id = useId();
     return (
-        <div className="mt-4">
-            <Label htmlFor={label} className="mb-2">
-                {label}
-            </Label>
-            {description && <p className="mb-2 text-sm text-muted-foreground">{description}</p>}
+        <Field id={id} label={label} description={description}>
             <Input
-                id={label}
+                id={id}
                 value={localValue}
                 onChange={(e) => handleChange(e.target.value)}
                 placeholder={placeholder}
+                className="sm:max-w-sm"
             />
-        </div>
+        </Field>
     );
 };
 
@@ -117,34 +133,39 @@ export const ImmediateStringInput = ({
     onChange: (value: string) => void;
     placeholder?: string;
     description?: string;
-}) => (
-    <div className="mt-4">
-        <Label htmlFor={label} className="mb-2">
-            {label}
-        </Label>
-        {description && <p className="mb-2 text-sm text-muted-foreground">{description}</p>}
-        <Input
-            id={label}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={placeholder}
-        />
-    </div>
-);
+}) => {
+    const id = useId();
+    return (
+        <Field id={id} label={label} description={description}>
+            <Input
+                id={id}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                placeholder={placeholder}
+                className="sm:max-w-sm"
+            />
+        </Field>
+    );
+};
 
+/** A switch row; group several in a `SwitchGroup` to get dividers between them. */
 export const BooleanInput = ({
     label,
+    description,
     checked,
     onChange,
 }: {
     label: string;
+    description?: string;
     checked: boolean;
     onChange: (checked: boolean) => void;
 }) => (
-    <div className="mt-4 flex items-center gap-3">
-        <Switch id={label} checked={checked} onCheckedChange={onChange} />
-        <Label htmlFor={label}>{label}</Label>
-    </div>
+    <PolicySwitch
+        label={label}
+        description={description}
+        checked={checked}
+        onCheckedChange={onChange}
+    />
 );
 
 export const SelectInput = ({
@@ -161,26 +182,25 @@ export const SelectInput = ({
     onChange: (value: string) => void;
     placeholder?: string;
     description?: string;
-}) => (
-    <div className="mt-4">
-        <Label htmlFor={label} className="mb-2">
-            {label}
-        </Label>
-        {description && <p className="mb-2 text-sm text-muted-foreground">{description}</p>}
-        <Select value={value} onValueChange={onChange}>
-            <SelectTrigger className="w-full">
-                <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-            <SelectContent>
-                {options.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
-    </div>
-);
+}) => {
+    const id = useId();
+    return (
+        <Field id={id} label={label} description={description}>
+            <Select value={value} onValueChange={onChange}>
+                <SelectTrigger id={id} className="w-full sm:max-w-sm">
+                    <SelectValue placeholder={placeholder} />
+                </SelectTrigger>
+                <SelectContent className="max-h-80">
+                    {options.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </Field>
+    );
+};
 
 export const MultiSelectInput = ({
     label,
@@ -197,16 +217,14 @@ export const MultiSelectInput = ({
     description?: string;
     allowCustom?: boolean;
 }) => (
-    <div className="mt-4">
-        <Label className="mb-2">{label}</Label>
-        {description && <p className="mb-2 text-sm text-muted-foreground">{description}</p>}
+    <Field label={label} description={description}>
         <MultiSelect
             options={options}
             selected={selected}
             onChange={onChange}
             allowCustom={allowCustom}
         />
-    </div>
+    </Field>
 );
 
 export const RadioInput = ({
@@ -225,11 +243,8 @@ export const RadioInput = ({
     const groupId = useId();
 
     return (
-        <div className="mt-4">
-            <Label id={`${groupId}-label`} className="mb-2">
-                {label}
-            </Label>
-            {description && <p className="mb-2 text-sm text-muted-foreground">{description}</p>}
+        <div className="flex flex-col gap-2">
+            <Label id={`${groupId}-label`}>{label}</Label>
             <div
                 role="radiogroup"
                 aria-labelledby={`${groupId}-label`}
@@ -244,11 +259,11 @@ export const RadioInput = ({
                             key={option.value}
                             htmlFor={id}
                             className={cn(
-                                'flex min-w-35 flex-1 cursor-pointer flex-col gap-1 rounded-lg border p-4 text-sm transition-colors',
-                                'hover:bg-accent focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
+                                'flex min-w-35 flex-1 cursor-pointer flex-col gap-1 rounded-xl border p-3 text-sm transition-colors',
+                                'hover:bg-accent/60 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
                                 selected
-                                    ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                                    : 'border-input bg-background'
+                                    ? 'border-primary bg-accent text-foreground'
+                                    : 'border-border bg-background/40'
                             )}
                         >
                             <input
@@ -262,12 +277,15 @@ export const RadioInput = ({
                             />
                             <span className="font-medium">{option.label}</span>
                             {option.description && (
-                                <span className="text-muted-foreground">{option.description}</span>
+                                <span className="text-xs text-muted-foreground">
+                                    {option.description}
+                                </span>
                             )}
                         </label>
                     );
                 })}
             </div>
+            {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>
     );
 };

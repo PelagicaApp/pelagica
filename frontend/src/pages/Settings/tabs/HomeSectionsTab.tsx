@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Trash2, Plus, Edit, GripVertical } from 'lucide-react';
+import { Trash2, Plus, Pencil, GripVertical } from 'lucide-react';
 import { randomUUID, type AppConfig, type HomeScreenSection } from '@pelagica/core';
 import { SectionEditor } from '../components/SectionEditor';
+import { SettingsSection } from '../../Admin/library/settings/shared';
+import { cn } from '@/lib/utils';
 import {
     DndContext,
     type DragEndEvent,
@@ -48,52 +50,57 @@ const SortableSectionRow = ({
         transition,
     };
 
+    const typeLabel = t(`section_type_${section.type}`);
+
     return (
-        <div
+        <li
             ref={setNodeRef}
             style={style}
-            className={`flex flex-col sm:flex-row sm:items-center justify-between rounded-lg border p-4 bg-background ${
-                isDragging ? 'opacity-50' : ''
-            }`}
+            className={cn(
+                'flex items-center gap-2 py-1.5 pl-1 pr-1 min-h-14 bg-background/60',
+                isDragging && 'relative z-10 opacity-60'
+            )}
         >
-            <div className="flex items-center flex-1 gap-2">
-                <button
-                    type="button"
-                    className="self-stretch cursor-grab active:cursor-grabbing text-muted-foreground touch-none mr-1"
-                    aria-label={t('reorder_section')}
-                    {...attributes}
-                    {...listeners}
-                >
-                    <GripVertical className="h-4 w-4" />
-                </button>
-                <div className="flex flex-col">
-                    <span className="font-semibold">
-                        {section.title || t(`section_type_${section.type}`) || section.type}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                        {t(`section_type_${section.type}`)}
-                    </span>
-                </div>
+            <button
+                type="button"
+                className="self-stretch flex items-center px-2 cursor-grab active:cursor-grabbing text-muted-foreground touch-none"
+                aria-label={t('reorder_section')}
+                {...attributes}
+                {...listeners}
+            >
+                <GripVertical className="h-4 w-4" />
+            </button>
+            <div className="flex flex-col flex-1 min-w-0">
+                <span className="text-sm font-medium truncate">
+                    {section.title || typeLabel || section.type}
+                </span>
+                <span className="text-xs text-muted-foreground truncate">{typeLabel}</span>
             </div>
-            <div className="flex items-center gap-2 mt-2 sm:mt-0">
-                <Switch
-                    checked={section.enabled !== false}
-                    onCheckedChange={onToggleEnabled}
-                    className="mr-2"
-                />
-                <Button onClick={onEdit} variant="ghost" size="sm">
-                    <Edit className="h-4 w-4" />
-                </Button>
-                <Button
-                    onClick={onDelete}
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive hover:text-destructive"
-                >
-                    <Trash2 className="h-4 w-4" />
-                </Button>
-            </div>
-        </div>
+            <Switch
+                checked={section.enabled !== false}
+                onCheckedChange={onToggleEnabled}
+                aria-label={t('section_enabled')}
+                className="mx-2"
+            />
+            <Button
+                onClick={onEdit}
+                variant="ghost"
+                size="icon-sm"
+                className="rounded-full text-muted-foreground"
+                aria-label={t('edit_section')}
+            >
+                <Pencil />
+            </Button>
+            <Button
+                onClick={onDelete}
+                variant="ghost"
+                size="icon-sm"
+                className="rounded-full text-muted-foreground hover:text-destructive"
+                aria-label={t('delete_section')}
+            >
+                <Trash2 />
+            </Button>
+        </li>
     );
 };
 
@@ -134,12 +141,11 @@ export const HomeSectionsTab = ({
     };
 
     return (
-        <div className="max-w-200">
-            <h1 className="mb-2 mt-2 text-2xl font-bold leading-none tracking-tight">
-                {t('category_homesections')}
-            </h1>
-            <p className="mb-4 text-sm text-muted-foreground">{t('homesections_description')}</p>
-            <div className="mt-4 space-y-3">
+        <div className="flex flex-col gap-4">
+            <SettingsSection
+                title={t('homesections_list')}
+                description={t('homesections_description')}
+            >
                 {sections.length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t('no_sections_configured')}</p>
                 ) : (
@@ -149,40 +155,47 @@ export const HomeSectionsTab = ({
                         onDragEnd={handleDragEnd}
                     >
                         <SortableContext items={sectionIds} strategy={verticalListSortingStrategy}>
-                            {sections.map((section, index) => (
-                                <SortableSectionRow
-                                    key={sectionIds[index]}
-                                    id={sectionIds[index]}
-                                    section={section}
-                                    onToggleEnabled={(checked) => {
-                                        const updated = [...sections];
-                                        updated[index] = { ...updated[index], enabled: checked };
-                                        updateSections(updated);
-                                    }}
-                                    onEdit={() => setEditingIndex(index)}
-                                    onDelete={() => {
-                                        updateSections(sections.filter((_, i) => i !== index));
-                                        setSectionIds(sectionIds.filter((_, i) => i !== index));
-                                    }}
-                                />
-                            ))}
+                            <ul className="flex flex-col divide-y divide-border rounded-xl border border-border overflow-hidden">
+                                {sections.map((section, index) => (
+                                    <SortableSectionRow
+                                        key={sectionIds[index]}
+                                        id={sectionIds[index]}
+                                        section={section}
+                                        onToggleEnabled={(checked) => {
+                                            const updated = [...sections];
+                                            updated[index] = {
+                                                ...updated[index],
+                                                enabled: checked,
+                                            };
+                                            updateSections(updated);
+                                        }}
+                                        onEdit={() => setEditingIndex(index)}
+                                        onDelete={() => {
+                                            updateSections(sections.filter((_, i) => i !== index));
+                                            setSectionIds(sectionIds.filter((_, i) => i !== index));
+                                        }}
+                                    />
+                                ))}
+                            </ul>
                         </SortableContext>
                     </DndContext>
                 )}
-            </div>
-            <button
-                onClick={() => {
-                    updateSections([
-                        ...sections,
-                        { type: 'items', title: 'New Section', enabled: true },
-                    ]);
-                    setSectionIds([...sectionIds, generateSectionId()]);
-                }}
-                className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-primary hover:bg-muted/10 cursor-pointer border-dashed border-2 w-full rounded-lg px-7 py-5"
-            >
-                <Plus />
-                {t('add_section')}
-            </button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="self-start"
+                    onClick={() => {
+                        updateSections([
+                            ...sections,
+                            { type: 'items', title: 'New Section', enabled: true },
+                        ]);
+                        setSectionIds([...sectionIds, generateSectionId()]);
+                    }}
+                >
+                    <Plus />
+                    {t('add_section')}
+                </Button>
+            </SettingsSection>
             <SectionEditor
                 section={editingIndex !== null ? sections[editingIndex] : null}
                 onSave={(editedSection) => {

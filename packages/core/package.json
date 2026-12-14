@@ -9,19 +9,19 @@
     },
     "dependencies": {
         "@jellyfin/sdk": "^1.0.2",
-        "@pelagica/i18n": "^1.0.19",
+        "@pelagica/i18n": "^1.1.20",
         "axios": "^1.20.0",
         "country-flag-icons": "^1.6.19",
-        "i18next": "^26.3.1",
+        "i18next": "^27.2.12",
         "i18next-browser-languagedetector": "^8.2.1",
-        "react-i18next": "^17.0.8"
+        "react-i18next": "^18.0.3"
     },
     "peerDependencies": {
         "@tanstack/react-query": "^5.101.0",
         "react": "^19.2.7"
     },
     "devDependencies": {
-        "@types/react": "^19.2.17",
+        "@types/react": "^19.3.3",
         "typescript": "~5.9.3"
     }
 }
