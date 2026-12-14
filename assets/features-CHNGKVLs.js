@@ -1,0 +1,1 @@
+var e=`__none__`,t=[`movies`,`tvshows`,`musicvideos`,`homevideos`,`mixed`,void 0],n=e=>{let n=e??void 0,r=t.includes(n);return{video:r,music:n===`music`,shows:n===`tvshows`,movies:n===`movies`||n===`mixed`,photos:n===`homevideos`,metadataLanguage:n!==`homevideos`,subtitles:r&&n!==`homevideos`}};export{n,e as t};
