@@ -165,8 +165,8 @@ importers:
         specifier: ^3.1.1
         version: 3.1.1(react@19.3.1)
       video.js:
-        specifier: ^8.23.7
-        version: 8.24.0
+        specifier: ^8.24.2
+        version: 8.24.2
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -318,7 +318,7 @@ importers:
         version: 1.4.0
       video.js:
         specifier: ^8.23.7
-        version: 8.24.0
+        version: 8.24.2
     devDependencies:
       '@types/react':
         specifier: ^19.3.3
@@ -349,8 +349,8 @@ importers:
         specifier: ~5.9.3
         version: 5.9.3
       video.js:
-        specifier: ^8.23.7
-        version: 8.24.0
+        specifier: ^8.24.2
+        version: 8.24.2
 
   tizen:
     dependencies:
@@ -4102,8 +4102,9 @@ packages:
     resolution: {integrity: sha512-hVDIBwsRruT73PbK7uP5ebUt+ezEtCmzZz3F59BSr2F6OVFnJ/6h8liuvdLrQ88Xmnk6/+xGGuq+pG9WwTuy3A==}
     engines: {node: ^20.17.0 || >=22.9.0}
 
-  video.js@8.24.0:
-    resolution: {integrity: sha512-ZUuxTlDRkEWhpp2mvGCSFzI0Tc3zcC6IUZbIhBcZ3QW0Ms+IRp/tzYkhqexcMYwrcukRFiWWJmRANsLKvv8Vsg==}
+  video.js@8.24.2:
+    resolution: {integrity: sha512-Ya8gFnxWxr/m8YYdOOjOqsAVLtbZ4/RI6Vpqn4KoAFdKBjl8vy5KXF/n7Z4GqPtArBG05/Z71WX6/gZS3HWLbg==}
+    engines: {node: ^22.13.0 || >=24}
 
   videojs-contrib-quality-levels@4.1.0:
     resolution: {integrity: sha512-TfrXJJg1Bv4t6TOCMEVMwF/CoS8iENYsWNKip8zfhB5kTcegiFYezEA0eHAJPU64ZC8NQbxQgOwAsYU8VXbOWA==}
@@ -6293,7 +6294,7 @@ snapshots:
       '@typescript-eslint/types': 8.72.1
       eslint-visitor-keys: 5.0.1
 
-  '@videojs/http-streaming@3.17.5(video.js@8.24.0)':
+  '@videojs/http-streaming@3.17.5(video.js@8.24.2)':
     dependencies:
       '@babel/runtime': 7.29.7
       '@videojs/vhs-utils': 4.1.2
@@ -6302,7 +6303,7 @@ snapshots:
       m3u8-parser: 7.2.0
       mpd-parser: 1.4.0
       mux.js: 7.1.0
-      video.js: 8.24.0
+      video.js: 8.24.2
 
   '@videojs/vhs-utils@4.1.2':
     dependencies:
@@ -7769,10 +7770,10 @@ snapshots:
 
   validate-npm-package-name@7.0.2: {}
 
-  video.js@8.24.0:
+  video.js@8.24.2:
     dependencies:
       '@babel/runtime': 7.29.7
-      '@videojs/http-streaming': 3.17.5(video.js@8.24.0)
+      '@videojs/http-streaming': 3.17.5(video.js@8.24.2)
       '@videojs/vhs-utils': 4.1.2
       '@videojs/xhr': 2.7.0
       aes-decrypter: 4.0.2
@@ -7780,14 +7781,14 @@ snapshots:
       m3u8-parser: 7.2.0
       mpd-parser: 1.4.0
       mux.js: 7.1.0
-      videojs-contrib-quality-levels: 4.1.0(video.js@8.24.0)
+      videojs-contrib-quality-levels: 4.1.0(video.js@8.24.2)
       videojs-font: 4.2.0
       videojs-vtt.js: 0.15.5
 
-  videojs-contrib-quality-levels@4.1.0(video.js@8.24.0):
+  videojs-contrib-quality-levels@4.1.0(video.js@8.24.2):
     dependencies:
       global: 4.4.0
-      video.js: 8.24.0
+      video.js: 8.24.2
 
   videojs-font@4.2.0: {}
 
