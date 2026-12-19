@@ -81,7 +81,7 @@ import { useConfig } from '@pelagica/core';
 import { useTheme } from '@/components/theme-provider';
 import { logout } from '@pelagica/core';
 import { getUserProfileImageUrl } from '@pelagica/core';
-import { SUPPORTED_LIBRARY_COLLECTION_TYPES } from '../utils/itemTypes';
+import { isSupportedLibrary } from '../utils/itemTypes';
 import { DynamicIcon, type IconName } from 'lucide-react/dynamic';
 import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
@@ -785,10 +785,7 @@ const TopBar = ({ overlay = false }: { overlay?: boolean }) => {
         return onWindowMaximiseChange(setIsMaximised);
     }, [isWindowsOrLinux]);
 
-    const libraries =
-        views?.Items?.filter((lib) =>
-            SUPPORTED_LIBRARY_COLLECTION_TYPES.includes(lib.CollectionType!)
-        ) ?? [];
+    const libraries = views?.Items?.filter(isSupportedLibrary) ?? [];
 
     const hasMusicLibrary = libraries.some((lib) => lib.CollectionType === 'music');
     const hasLiveTvLibrary = views?.Items?.some((lib) => lib.CollectionType === 'livetv') ?? false;

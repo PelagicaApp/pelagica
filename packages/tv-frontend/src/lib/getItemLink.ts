@@ -1,4 +1,5 @@
 import type { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models';
+import { buildPlayerUrl } from './playerUrl';
 
 export function getItemLink(
     type: BaseItemKind | null | undefined,
@@ -13,6 +14,8 @@ export function getItemLink(
             return `/movie/${id}`;
         case 'Series':
             return `/series/${id}`;
+        case 'Video':
+            return buildPlayerUrl(id);
         case 'BoxSet':
             return `/boxset/${id}`;
         case 'Genre':

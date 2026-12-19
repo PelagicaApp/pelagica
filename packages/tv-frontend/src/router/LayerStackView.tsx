@@ -4,10 +4,11 @@ import { Loader2 } from 'lucide-react';
 import {
     doesFocusableExist,
     getCurrentFocusKey,
+    ROOT_FOCUS_KEY,
     setFocus,
 } from '@noriginmedia/norigin-spatial-navigation';
 import ShellChrome from '@/components/ShellChrome';
-import { useStackState } from './LayerStackProvider';
+import { useIsBlockedByOverlay, useStackState } from './LayerStackProvider';
 import { LayerActiveContext, LayerContext, LayerScrollContext } from './hooks';
 import { topBarFocusKey } from './types';
 import type { Layer } from './types';
@@ -23,7 +24,15 @@ const RouteLoadingFallback = () => (
     </div>
 );
 
-const LayerView = ({ layer, isTop }: { layer: Layer; isTop: boolean }) => {
+const LayerView = ({
+    layer,
+    isTop,
+    isActive,
+}: {
+    layer: Layer;
+    isTop: boolean;
+    isActive: boolean;
+}) => {
     const [scrolled, setScrolled] = useState(false);
 
     const handleScroll = (event: UIEvent<HTMLDivElement>) => {
@@ -31,7 +40,7 @@ const LayerView = ({ layer, isTop }: { layer: Layer; isTop: boolean }) => {
     };
 
     useEffect(() => {
-        if (!isTop) return;
+        if (!isActive) return;
 
         const timeoutId = setTimeout(() => {
             const currentFocusKey = getCurrentFocusKey();
@@ -39,11 +48,13 @@ const LayerView = ({ layer, isTop }: { layer: Layer; isTop: boolean }) => {
 
             if (layer.route.chrome === 'shell' && layer.route.activeItem) {
                 setFocus(topBarFocusKey(layer.route.activeItem, layer.id));
+            } else {
+                setFocus(ROOT_FOCUS_KEY);
             }
         }, ORPHANED_FOCUS_CHECK_DELAY_MS);
 
         return () => clearTimeout(timeoutId);
-    }, [isTop, layer]);
+    }, [isActive, layer]);
 
     const Component = layer.route.component;
     const content =
@@ -71,7 +82,7 @@ const LayerView = ({ layer, isTop }: { layer: Layer; isTop: boolean }) => {
             onScroll={handleScroll}
         >
             <LayerContext.Provider value={layer}>
-                <LayerActiveContext.Provider value={isTop}>
+                <LayerActiveContext.Provider value={isActive}>
                     <LayerScrollContext.Provider value={scrolled}>
                         {content}
                     </LayerScrollContext.Provider>
@@ -83,6 +94,7 @@ const LayerView = ({ layer, isTop }: { layer: Layer; isTop: boolean }) => {
 
 export default function LayerStackView() {
     const { layers } = useStackState();
+    const isBlockedByOverlay = useIsBlockedByOverlay();
 
     return (
         <>
@@ -90,7 +102,15 @@ export default function LayerStackView() {
                 const depthFromTop = layers.length - index;
                 if (depthFromTop > MOUNTED_LAYER_LIMIT) return null;
 
-                return <LayerView key={layer.id} layer={layer} isTop={depthFromTop === 1} />;
+                const isTop = depthFromTop === 1;
+                return (
+                    <LayerView
+                        key={layer.id}
+                        layer={layer}
+                        isTop={isTop}
+                        isActive={isTop && !isBlockedByOverlay}
+                    />
+                );
             })}
         </>
     );

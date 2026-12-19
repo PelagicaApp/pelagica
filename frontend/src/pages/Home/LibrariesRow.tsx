@@ -2,7 +2,7 @@ import SectionScroller from '@/components/SectionScroller';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserViews } from '@pelagica/core';
 import { getPrimaryImageUrl } from '@pelagica/core';
-import { SUPPORTED_LIBRARY_COLLECTION_TYPES } from '../../utils/itemTypes';
+import { isSupportedLibrary } from '../../utils/itemTypes';
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models';
 import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
@@ -58,9 +58,7 @@ const LibrariesRow = ({ title }: LibrariesRowProps) => {
             items={
                 libraries
                     ? libraries
-                          .Items!.filter((library) =>
-                              SUPPORTED_LIBRARY_COLLECTION_TYPES.includes(library.CollectionType!)
-                          )
+                          .Items!.filter(isSupportedLibrary)
                           .map((library) => <LibraryDisplay item={library} key={library.Id} />)
                     : Array.from({ length: 6 }).map((_, i) => (
                           <div key={i} className="w-min min-w-48 lg:min-w-64 2xl:min-w-80">

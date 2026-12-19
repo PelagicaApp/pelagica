@@ -1,7 +1,7 @@
 {
     "name": "pelagica",
     "private": true,
-    "version": "4.18.0",
+    "version": "4.19.0",
     "type": "module",
     "scripts": {
         "dev": "vite",
@@ -61,7 +61,6 @@
         "react-i18next": "^18.0.3",
         "react-qr-code": "^2.2.0",
         "react-router": "^8.5.2",
-        "react-router-dom": "^7.18.2",
         "sonner": "^2.0.7",
         "tailwind-merge": "^3.7.1",
         "usehooks-ts": "^3.1.1",

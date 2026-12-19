@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from '@/router';
 import { useTranslation } from 'react-i18next';
-import { COLLECTION_ITEM_TYPES, useLibraryItems, useUserViews } from '@pelagica/core';
-import type { CollectionType } from '@jellyfin/sdk/lib/generated-client/models';
+import {
+    getLibraryItemTypes,
+    getLibraryType,
+    useLibraryItems,
+    useUserViews,
+} from '@pelagica/core';
 import ItemPagination from '../components/ItemPagination';
 import ItemCardGrid from '../components/ItemCardGrid';
 
@@ -35,7 +39,7 @@ const LibraryDetail = () => {
     const { data, isLoading } = useLibraryItems(libraryId, {
         limit: pageSize,
         startIndex: page * pageSize,
-        includeItemTypes: COLLECTION_ITEM_TYPES[library?.CollectionType as CollectionType],
+        includeItemTypes: getLibraryItemTypes(getLibraryType(library)),
         sortBy: ['DateCreated'],
         sortOrder: 'Descending',
     });

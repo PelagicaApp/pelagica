@@ -89,7 +89,7 @@ Thank you to [Streamyfin](https://streamyfin.app/) for providing a demo Jellyfin
 
 ### Web Installation
 
-Pelagica web is distributed as a Docker image. See the [Installation](https://pelagica.app/docs/installation) and [Configuration](https://pelagica.app/docs/configuration) docs for setup instructions, and [Themes](https://pelagica.app/docs/themes) for applying custom themes.
+Pelagica web is distributed as a Docker image. See the [Installation](https://pelagica.app/docs/web) and [Configuration](https://pelagica.app/docs/configuration) docs for setup instructions, and [Themes](https://pelagica.app/docs/themes) for applying custom themes.
 
 ### Desktop App
 

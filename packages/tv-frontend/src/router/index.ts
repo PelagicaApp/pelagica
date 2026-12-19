@@ -8,7 +8,7 @@ export {
     useBackKeyIntercept,
 } from './hooks';
 export { default as Link } from './RouterLink';
-export { LayerStackProvider } from './LayerStackProvider';
+export { LayerStackProvider, useBlockingOverlay } from './LayerStackProvider';
 export { default as LayerStackView } from './LayerStackView';
 export { useLayerFocusable } from './useLayerFocusable';
 export type { NavigateMode } from './types';

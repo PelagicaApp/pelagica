@@ -1,6 +1,8 @@
 import {
     clearCredentials,
+    getActiveProfileId,
     getServerUrl,
+    removeProfile,
     getUserProfileImageUrl,
     useCurrentUser,
     useServerInfo,
@@ -9,7 +11,8 @@ import i18n, { SUPPORTED_LANGUAGES } from '@pelagica/core/i18n';
 import { useTranslation } from 'react-i18next';
 import FocusableButton from '../components/FocusableButton';
 import { useNavigate } from '@/router';
-import { Eraser, LogOut } from 'lucide-react';
+import { Eraser, LogOut, UsersRound } from 'lucide-react';
+import { getRouteAfterSignOut } from '@/lib/profileRouting';
 import { FocusContext } from '@noriginmedia/norigin-spatial-navigation';
 import { useLayerFocusable as useFocusable } from '@/router/useLayerFocusable';
 import { cn } from '@/lib/utils';
@@ -48,7 +51,7 @@ const SettingsSection = ({
 };
 
 const Settings = () => {
-    const { t } = useTranslation(['settings', 'sidebar', 'common']);
+    const { t } = useTranslation(['settings', 'sidebar', 'common', 'profiles']);
     const queryClient = useQueryClient();
     const serverUrl = getServerUrl();
     const { data: user } = useCurrentUser();
@@ -89,9 +92,21 @@ const Settings = () => {
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <FocusableButton
-                            onClick={() => {
-                                clearCredentials();
-                                navigate('/login', { mode: 'reset' });
+                            variant="outline"
+                            onClick={() => navigate('/profiles', { mode: 'reset' })}
+                        >
+                            <UsersRound />
+                            {t('profiles:switch_profile')}
+                        </FocusableButton>
+                        <FocusableButton
+                            onClick={async () => {
+                                const activeProfileId = getActiveProfileId();
+                                if (activeProfileId) await removeProfile(activeProfileId);
+                                else clearCredentials();
+                                queryClient.clear();
+                                navigate(getRouteAfterSignOut(serverUrl ?? undefined), {
+                                    mode: 'reset',
+                                });
                             }}
                         >
                             <LogOut />

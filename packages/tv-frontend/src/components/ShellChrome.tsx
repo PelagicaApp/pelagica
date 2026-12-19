@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { syncActiveProfile, useCurrentUser } from '@pelagica/core';
 import TopBar, { type TopBarItem } from './TopBar';
 
 export default function ShellChrome({
@@ -8,6 +10,11 @@ export default function ShellChrome({
     activeItem?: TopBarItem;
     children: ReactNode;
 }) {
+    const { data: user } = useCurrentUser();
+    useEffect(() => {
+        if (user) syncActiveProfile(user);
+    }, [user]);
+
     return (
         <div className="flex min-h-svh flex-col">
             <TopBar activeItem={activeItem} />

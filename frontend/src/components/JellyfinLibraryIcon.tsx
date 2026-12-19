@@ -1,4 +1,4 @@
-import type { CollectionType } from '@jellyfin/sdk/lib/generated-client/models';
+import type { LibraryType } from '@/utils/itemTypes';
 import {
     Clapperboard,
     MonitorPlay,
@@ -12,9 +12,10 @@ import {
     Film,
     Folder,
     Archive,
+    Shapes,
 } from 'lucide-react';
 
-const JellyfinLibraryIcon = ({ libraryType }: { libraryType: CollectionType | undefined }) => {
+const JellyfinLibraryIcon = ({ libraryType }: { libraryType: LibraryType | undefined }) => {
     switch (libraryType) {
         case 'movies':
             return <Clapperboard />;
@@ -45,6 +46,9 @@ const JellyfinLibraryIcon = ({ libraryType }: { libraryType: CollectionType | un
 
         case 'photos':
             return <Image />;
+
+        case 'mixed':
+            return <Shapes />;
 
         case 'trailers':
             return <Film />;

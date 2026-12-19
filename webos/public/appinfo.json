@@ -1,6 +1,6 @@
 {
     "id": "app.pelagica.pelagica",
-    "version": "4.18.0",
+    "version": "4.19.0",
     "vendor": "Pelagica",
     "type": "web",
     "main": "index.html",

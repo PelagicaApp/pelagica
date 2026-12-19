@@ -156,7 +156,6 @@ const TizenVideoPlayer = ({
         setIsBuffering(true);
         let cancelled = false;
         const pendingSeek = pendingAudioSwitchSeekRef.current;
-        pendingAudioSwitchSeekRef.current = null;
         const resumeSeconds =
             pendingSeek !== null
                 ? pendingSeek
@@ -194,6 +193,7 @@ const TizenVideoPlayer = ({
             avplay.prepareAsync(
                 () => {
                     if (cancelled) return;
+                    if (pendingSeek !== null) pendingAudioSwitchSeekRef.current = null;
                     adapter.notifyPrepared(avplay.getDuration());
                     hasSeekedRef.current = true;
 

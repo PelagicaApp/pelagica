@@ -7,6 +7,7 @@ import {
 import SectionScroller from '../../components/SectionScroller';
 import EpisodeCard from './EpisodeCard';
 import { Skeleton } from '../../components/ui/skeleton';
+import { getLibraryType } from '../../utils/itemTypes';
 
 interface RecentEpisodesRowProps {
     title: string;
@@ -38,7 +39,8 @@ export const RecentEpisodesRow = ({
         view?.Id !== undefined
     );
 
-    if (!view || view.CollectionType !== 'tvshows') return null;
+    const libraryType = getLibraryType(view);
+    if (libraryType !== 'tvshows' && libraryType !== 'mixed') return null;
 
     return (
         <>

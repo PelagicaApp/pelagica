@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { CircleCheck } from 'lucide-react';
 import { useSetStatsConsent, useStatsConsent } from '@pelagica/core';
 import { Trans, useTranslation } from 'react-i18next';
-import { useBackKeyIntercept } from '@/router';
+import { useBackKeyIntercept, useBlockingOverlay } from '@/router';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import FocusableButton from './FocusableButton';
 
@@ -12,6 +12,8 @@ const StatsConsentModal = () => {
     const setStatsConsent = useSetStatsConsent();
 
     const open = statsConsent === 'unknown';
+
+    useBlockingOverlay(open);
 
     // Swallow the back key entirely while the prompt is open, mirroring the web
     // dialog's blocked escape key and outside click.

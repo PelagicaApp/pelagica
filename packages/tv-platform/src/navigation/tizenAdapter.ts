@@ -1,11 +1,14 @@
 import './tizen-globals.d.ts';
 import type { TvNavigationAdapter } from './types';
-import { dispatchTvBackKey } from './backKeyEvent';
+import { dispatchTvBackKey, isKeyboardBackKey } from './backKeyEvent';
 
 export const tizenNavigationAdapter: TvNavigationAdapter = {
     init() {
         window.addEventListener('tizenhwkey', (event) => {
             if ((event as TizenHwKeyEvent).keyName === 'back') dispatchTvBackKey();
+        });
+        window.addEventListener('keydown', (event) => {
+            if (isKeyboardBackKey(event)) dispatchTvBackKey();
         });
     },
     registerMediaKeys() {
