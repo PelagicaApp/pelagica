@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from '@/router';
+import { useNavigate, useSearchParams } from '@/router';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
+    getAccessToken,
     getJellyfinInstance,
+    getProfiles,
     getServerUrl,
+    saveProfileFromSignIn,
     saveServerUrl,
     useDiscoverServers,
     useLogin,
@@ -30,15 +34,37 @@ const ErrorMessage = ({ message }: { message: string }) => (
     </div>
 );
 
-const Login = () => {
-    const { t } = useTranslation(['login', 'common']);
-    const navigate = useNavigate();
-    const predefinedServerAddress = useServerAddress();
+function rememberServer(server: string) {
+    if (!getAccessToken()) saveServerUrl(server);
+}
 
-    const [serverUrl, setServerUrl] = useState<string>(() => getServerUrl() || '');
-    const [step, setStep] = useState<Step>(() => (getServerUrl() ? 'method' : 'server'));
+const Login = () => {
+    const { t } = useTranslation(['login', 'common', 'profiles']);
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+    const predefinedServerAddress = useServerAddress();
+    const [searchParams] = useSearchParams();
+
+    // `server` re-signs into a known server (e.g. a profile whose session was revoked);
+    // `add` starts a fresh sign-in for an extra profile while another one is active.
+    const [initialServer] = useState<string>(
+        () => searchParams.get('server') ?? (searchParams.has('add') ? '' : getServerUrl() || '')
+    );
+    const [hasProfiles] = useState(() => getProfiles().length > 0);
+
+    const [serverUrl, setServerUrl] = useState<string>(initialServer);
+    const [step, setStep] = useState<Step>(initialServer ? 'method' : 'server');
     const [checkingServer, setCheckingServer] = useState(false);
     const [serverCheckError, setServerCheckError] = useState<string | null>(null);
+
+    const finishSignIn = useCallback(
+        async (server: string, user: Parameters<typeof saveProfileFromSignIn>[1]) => {
+            await saveProfileFromSignIn(server, user, getAccessToken() ?? '');
+            queryClient.clear();
+            navigate('/', { mode: 'reset' });
+        },
+        [queryClient, navigate]
+    );
 
     const discovery = useDiscoverServers();
     const discoveryStartedRef = useRef(false);
@@ -62,10 +88,11 @@ const Login = () => {
     // A server pre-configured by the deployment (e.g. bundled with the Pelagica
     // backend) means the user never has to type a server address on the TV.
     useEffect(() => {
-        if (!predefinedServerAddress?.trim() || getServerUrl()) return;
-        saveServerUrl(predefinedServerAddress);
+        if (!predefinedServerAddress?.trim() || initialServer) return;
+        rememberServer(predefinedServerAddress);
         setServerUrl(predefinedServerAddress);
         setStep('method');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [predefinedServerAddress]);
 
     useEffect(() => {
@@ -88,7 +115,7 @@ const Login = () => {
                     setServerCheckError(t('login:could_not_find_server'));
                     return;
                 }
-                saveServerUrl(best.address);
+                rememberServer(best.address);
                 setServerUrl(best.address);
                 setStep('method');
             } finally {
@@ -146,7 +173,7 @@ const Login = () => {
 
         quickConnectAuthenticate
             .mutateAsync({ server: serverUrl, secret: quickConnectSecret })
-            .then(() => navigate('/', { mode: 'reset' }))
+            .then(({ user }) => finishSignIn(serverUrl, user))
             .catch(() => {
                 setQuickConnectError(t('login:quick_connect_auth_failed'));
                 setQuickConnectApproved(false);
@@ -158,7 +185,7 @@ const Login = () => {
         quickConnectApproved,
         serverUrl,
         quickConnectAuthenticate,
-        navigate,
+        finishSignIn,
     ]);
 
     const onSubmitPassword = useCallback(
@@ -166,13 +193,13 @@ const Login = () => {
             e.preventDefault();
             setLoginError(null);
             try {
-                await login.mutateAsync({ server: serverUrl, username, password });
-                navigate('/', { mode: 'reset' });
+                const { user } = await login.mutateAsync({ server: serverUrl, username, password });
+                await finishSignIn(serverUrl, user);
             } catch {
                 setLoginError(t('login:invalid_credentials'));
             }
         },
-        [serverUrl, username, password, login, navigate, t]
+        [serverUrl, username, password, login, finishSignIn, t]
     );
 
     const quickConnectUrl = getQuickConnectUrl(quickConnectCode);
@@ -237,6 +264,14 @@ const Login = () => {
                             ))}
                         </div>
                     )}
+                    {hasProfiles && (
+                        <FocusableButton
+                            variant="ghost"
+                            onClick={() => navigate('/profiles', { mode: 'reset' })}
+                        >
+                            {t('profiles:back_to_profiles')}
+                        </FocusableButton>
+                    )}
                 </div>
             )}
 
@@ -257,6 +292,14 @@ const Login = () => {
                             }}
                         >
                             {t('login:use_different_server')}
+                        </FocusableButton>
+                    )}
+                    {hasProfiles && (
+                        <FocusableButton
+                            variant="ghost"
+                            onClick={() => navigate('/profiles', { mode: 'reset' })}
+                        >
+                            {t('profiles:back_to_profiles')}
                         </FocusableButton>
                     )}
                 </div>

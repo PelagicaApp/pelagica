@@ -5,6 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@noriginmedia/norigin-spatial-navigation-core': 4.2.1
   '@xmldom/xmldom': '>=0.8.15 <0.9.0'
   hono: '>=4.13.5'
   fast-uri: '>=3.1.6 <4.0.0'
@@ -252,6 +253,9 @@ importers:
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
+      prettier:
+        specifier: 3.9.10
+        version: 3.9.10
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
@@ -784,9 +788,6 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
-
-  '@noriginmedia/norigin-spatial-navigation-core@4.1.0':
-    resolution: {integrity: sha512-Z7Q1qWPNcx1KqabdEF5FiDOr2INCqrytsUbBOmLbQX6fOkC3VJmwwzzg2Pufr6lxwqAGgiuYFKA9cVdIUjTKWA==}
 
   '@noriginmedia/norigin-spatial-navigation-core@4.2.1':
     resolution: {integrity: sha512-nemrd7fpdPRi6uchdGQiPIXFHRO/7PTORj+3jDjZCSvsnQ09wMb8s5babnc08E91+A5/JXwqpWEJ7txfRUp8Kw==}
@@ -4627,17 +4628,13 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.1
 
-  '@noriginmedia/norigin-spatial-navigation-core@4.1.0':
-    dependencies:
-      lodash-es: 4.18.1
-
   '@noriginmedia/norigin-spatial-navigation-core@4.2.1':
     dependencies:
       lodash-es: 4.18.1
 
   '@noriginmedia/norigin-spatial-navigation-react@3.3.0(react@19.3.1)':
     dependencies:
-      '@noriginmedia/norigin-spatial-navigation-core': 4.1.0
+      '@noriginmedia/norigin-spatial-navigation-core': 4.2.1
       lodash-es: 4.18.1
       react: 19.3.1
 

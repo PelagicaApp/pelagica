@@ -5,8 +5,7 @@ import { getEndsAt, ticksToReadableTime } from './timeConversion';
 import { getVideoQualityLabel } from './videoQuality';
 
 export type DetailBadgeValue =
-    | { kind: 'text'; text: string }
-    | { kind: 'icon-text'; icon: 'star' | 'award'; text: string };
+    { kind: 'text'; text: string } | { kind: 'icon-text'; icon: 'star' | 'award'; text: string };
 
 export function getDetailBadgeValue(
     item: BaseItemDto,

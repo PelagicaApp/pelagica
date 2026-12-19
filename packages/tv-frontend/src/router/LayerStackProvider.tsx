@@ -1,6 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef } from 'react';
 import type { Dispatch, ReactNode } from 'react';
-import { getAccessToken, getServerUrl } from '@pelagica/core';
+import {
+    getActiveProfileId,
+    getProfiles,
+    removeProfile,
+    setAuthRedirectHandler,
+} from '@pelagica/core';
+import { queryClient } from '@/lib/query-client';
+import { getProfileEntryRoute, getRouteAfterSignOut } from '@/lib/profileRouting';
 import { getNavigationAdapter, onBackKey } from '@pelagica/tv-platform';
 import { routes } from './routes';
 import { matchRoute, parsePath } from './match';
@@ -13,10 +20,6 @@ export function buildLayer(to: string): Layer {
     const { pathname, search } = parsePath(to);
     const matched = matchRoute(routes, pathname) ?? matchRoute(routes, '/')!;
     return { id: nextLayerId(), pathname, search, route: matched.route, params: matched.params };
-}
-
-function isAuthenticated() {
-    return Boolean(getServerUrl() && getAccessToken());
 }
 
 function reducer(state: StackState, action: StackAction): StackState {
@@ -48,8 +51,18 @@ export const BackKeyInterceptContext = createContext<(handler: (() => boolean) |
 
 export function LayerStackProvider({ children }: { children: ReactNode }) {
     const [state, dispatch] = useReducer(reducer, undefined, () => ({
-        layers: [buildLayer(isAuthenticated() ? '/' : '/login')],
+        layers: [buildLayer(getProfileEntryRoute())],
     }));
+
+    useEffect(() => {
+        setAuthRedirectHandler(() => {
+            const staleProfileId = getActiveProfileId();
+            const staleServer = getProfiles().find((p) => p.id === staleProfileId)?.serverUrl;
+            if (staleProfileId) void removeProfile(staleProfileId);
+            queryClient.clear();
+            dispatch({ type: 'RESET', to: getRouteAfterSignOut(staleServer) });
+        });
+    }, []);
 
     console.debug('Layers:', state.layers.map((layer) => layer.pathname).join(' -> '));
 

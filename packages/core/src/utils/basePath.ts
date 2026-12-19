@@ -7,9 +7,7 @@
 const rawBase = import.meta.env.BASE_URL ?? '/';
 
 export const BASE_PATH =
-    rawBase === '/' || rawBase === './' || rawBase === '.'
-        ? ''
-        : rawBase.replace(/\/+$/, '');
+    rawBase === '/' || rawBase === './' || rawBase === '.' ? '' : rawBase.replace(/\/+$/, '');
 
 /** Prefixes an absolute app path with the deployment base path. */
 export function withBasePath(path: string): string {

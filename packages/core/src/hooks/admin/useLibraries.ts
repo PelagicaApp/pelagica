@@ -205,8 +205,7 @@ export function useCountries() {
 }
 
 export type LibraryOptionsPatch =
-    | Partial<LibraryOptions>
-    | ((current: LibraryOptions) => Partial<LibraryOptions>);
+    Partial<LibraryOptions> | ((current: LibraryOptions) => Partial<LibraryOptions>);
 
 const findOptions = (queryClient: QueryClient, id: string) =>
     queryClient

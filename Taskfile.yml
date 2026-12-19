@@ -21,6 +21,9 @@ includes:
     tv-frontend:
         taskfile: ./packages/tv-frontend/Taskfile.yml
         dir: ./packages/tv-frontend
+    core:
+        taskfile: ./packages/core/Taskfile.yml
+        dir: ./packages/core
 
 tasks:
     dev:
@@ -35,6 +38,7 @@ tasks:
             - lint
             - format:check
             - tv-frontend:format:check
+            - core:format:check
             - tv-frontend:lint
             - tizen:format:check
             - tizen:lint
