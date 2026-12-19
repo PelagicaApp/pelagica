@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useReducer, useRef } from 'react';
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useReducer,
+    useRef,
+    useState,
+} from 'react';
 import type { Dispatch, ReactNode } from 'react';
 import {
     getActiveProfileId,
@@ -49,6 +57,9 @@ export const BackKeyInterceptContext = createContext<(handler: (() => boolean) |
     () => {}
 );
 
+const BlockingOverlayCountContext = createContext(0);
+const SetBlockingOverlayCountContext = createContext<Dispatch<(count: number) => number>>(() => {});
+
 export function LayerStackProvider({ children }: { children: ReactNode }) {
     const [state, dispatch] = useReducer(reducer, undefined, () => ({
         layers: [buildLayer(getProfileEntryRoute())],
@@ -65,6 +76,8 @@ export function LayerStackProvider({ children }: { children: ReactNode }) {
     }, []);
 
     console.debug('Layers:', state.layers.map((layer) => layer.pathname).join(' -> '));
+
+    const [blockingOverlayCount, setBlockingOverlayCount] = useState(0);
 
     const interceptRef = useRef<(() => boolean) | null>(null);
     const setIntercept = useCallback((handler: (() => boolean) | null) => {
@@ -87,7 +100,11 @@ export function LayerStackProvider({ children }: { children: ReactNode }) {
         <StackStateContext.Provider value={state}>
             <StackDispatchContext.Provider value={dispatch}>
                 <BackKeyInterceptContext.Provider value={setIntercept}>
-                    {children}
+                    <BlockingOverlayCountContext.Provider value={blockingOverlayCount}>
+                        <SetBlockingOverlayCountContext.Provider value={setBlockingOverlayCount}>
+                            {children}
+                        </SetBlockingOverlayCountContext.Provider>
+                    </BlockingOverlayCountContext.Provider>
                 </BackKeyInterceptContext.Provider>
             </StackDispatchContext.Provider>
         </StackStateContext.Provider>
@@ -104,4 +121,18 @@ export function useStackDispatch() {
     const ctx = useContext(StackDispatchContext);
     if (!ctx) throw new Error('useStackDispatch must be used within a LayerStackProvider');
     return ctx;
+}
+
+export function useIsBlockedByOverlay() {
+    return useContext(BlockingOverlayCountContext) > 0;
+}
+
+export function useBlockingOverlay(open: boolean) {
+    const setCount = useContext(SetBlockingOverlayCountContext);
+
+    useEffect(() => {
+        if (!open) return;
+        setCount((count) => count + 1);
+        return () => setCount((count) => count - 1);
+    }, [open, setCount]);
 }
