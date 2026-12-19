@@ -29,6 +29,7 @@ import {
     SelectInput,
     MultiSelectInput,
 } from './SettingsInputs';
+import { getLibraryType } from '@/utils/itemTypes';
 import { ItemsConfigEditor } from './ItemsConfigEditor';
 
 const HOMESCREEN_SECTION_TYPES = [
@@ -92,7 +93,10 @@ const RecentEpisodesConfigEditor = ({
     const { data: userViews } = useUserViews();
 
     const libraryOptions: Option[] = (userViews?.Items || [])
-        .filter((v) => v.Id && v.Name && v.CollectionType === 'tvshows')
+        .filter((v) => {
+            const type = getLibraryType(v);
+            return v.Id && v.Name && (type === 'tvshows' || type === 'mixed');
+        })
         .map((v) => ({ value: v.Id!, label: v.Name! }));
 
     return (

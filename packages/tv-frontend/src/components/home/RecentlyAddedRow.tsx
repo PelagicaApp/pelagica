@@ -1,7 +1,11 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models';
-import { COLLECTION_ITEM_TYPES, type DetailField, type RecentlyAddedSection } from '@pelagica/core';
+import {
+    getLibraryItemTypes,
+    getLibraryType,
+    type DetailField, type RecentlyAddedSection,
+} from '@pelagica/core';
 import { useTranslation } from 'react-i18next';
-import { SUPPORTED_LIBRARY_COLLECTION_TYPES } from '../../utils/supportedLibraryCollectionTypes';
+import { isSupportedLibrary } from '../../utils/supportedLibraryCollectionTypes';
 import ItemsRow from './ItemsRow';
 
 interface RecentlyAddedRowProps {
@@ -13,7 +17,7 @@ interface RecentlyAddedRowProps {
 const RecentlyAddedRow = ({ view, section, detailFields }: RecentlyAddedRowProps) => {
     const { t } = useTranslation('home');
 
-    if (!view.CollectionType || !SUPPORTED_LIBRARY_COLLECTION_TYPES.includes(view.CollectionType)) {
+    if (!isSupportedLibrary(view)) {
         return null;
     }
 
@@ -29,7 +33,7 @@ const RecentlyAddedRow = ({ view, section, detailFields }: RecentlyAddedRowProps
                         sortBy: ['DateCreated'],
                         sortOrder: 'Descending',
                         limit: section.limit || 10,
-                        types: COLLECTION_ITEM_TYPES[view.CollectionType],
+                        types: getLibraryItemTypes(getLibraryType(view)),
                     }}
                     detailFields={detailFields}
                 />
