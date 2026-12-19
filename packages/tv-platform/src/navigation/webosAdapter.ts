@@ -1,13 +1,13 @@
 import './webos-globals.d.ts';
 import type { TvNavigationAdapter } from './types';
-import { dispatchTvBackKey } from './backKeyEvent';
+import { dispatchTvBackKey, isKeyboardBackKey } from './backKeyEvent';
 
 const BACK_KEY_CODE = 461;
 
 export const webosNavigationAdapter: TvNavigationAdapter = {
     init() {
         window.addEventListener('keydown', (event) => {
-            if (event.keyCode === BACK_KEY_CODE) dispatchTvBackKey();
+            if (event.keyCode === BACK_KEY_CODE || isKeyboardBackKey(event)) dispatchTvBackKey();
         });
     },
     registerMediaKeys() {
