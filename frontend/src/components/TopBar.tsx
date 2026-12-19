@@ -785,8 +785,7 @@ const TopBar = ({ overlay = false }: { overlay?: boolean }) => {
         return onWindowMaximiseChange(setIsMaximised);
     }, [isWindowsOrLinux]);
 
-    const libraries =
-        views?.Items?.filter(isSupportedLibrary) ?? [];
+    const libraries = views?.Items?.filter(isSupportedLibrary) ?? [];
 
     const hasMusicLibrary = libraries.some((lib) => lib.CollectionType === 'music');
     const hasLiveTvLibrary = views?.Items?.some((lib) => lib.CollectionType === 'livetv') ?? false;
