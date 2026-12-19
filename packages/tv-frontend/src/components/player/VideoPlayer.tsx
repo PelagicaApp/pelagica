@@ -115,10 +115,10 @@ const VideoPlayer = ({
         setIsBuffering(true);
 
         let seekTo: number | null = null;
+        const isAudioSwitchSeek = pendingAudioSwitchSeekRef.current !== null;
 
-        if (pendingAudioSwitchSeekRef.current !== null) {
+        if (isAudioSwitchSeek) {
             seekTo = pendingAudioSwitchSeekRef.current;
-            pendingAudioSwitchSeekRef.current = null;
         } else if (!hasSeekedRef.current && startTicksRef.current > 0) {
             seekTo = startTicksRef.current / 10_000_000;
             hasSeekedRef.current = true;
@@ -148,6 +148,7 @@ const VideoPlayer = ({
             const target = seekTo;
 
             seekOnCanPlay = () => {
+                if (isAudioSwitchSeek) pendingAudioSwitchSeekRef.current = null;
                 player.currentTime(target);
                 player.play()?.catch(console.error);
             };
