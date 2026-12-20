@@ -1,54 +1,27 @@
 import { useTranslation } from 'react-i18next';
-import type { JSX } from 'react';
-import {
-    Baby,
-    Clapperboard,
-    Heart,
-    LayoutGrid,
-    Newspaper,
-    SearchIcon,
-    Trophy,
-    Tv,
-    XIcon,
-} from 'lucide-react';
+import { ArrowDown01, ArrowDownAZ, SearchIcon, XIcon } from 'lucide-react';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../../components/ui/input-group';
 import { ButtonGroup } from '../../components/ui/button-group';
 import { Button } from '../../components/ui/button';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '../../components/ui/select';
-import { ALL_CATEGORY_FILTERS, type ChannelCategoryFilter } from './liveTvChannelFilters';
-
-const CATEGORY_FILTER_ICONS: Record<ChannelCategoryFilter, JSX.Element> = {
-    all: <LayoutGrid />,
-    favorites: <Heart />,
-    movies: <Clapperboard />,
-    series: <Tv />,
-    news: <Newspaper />,
-    kids: <Baby />,
-    sports: <Trophy />,
-};
+import type { ChannelSortMode } from './liveTvUtils';
 
 interface LiveTvChannelSearchBarProps {
     searchTerm: string;
     onSearchTermChange: (value: string) => void;
-    categoryFilter: ChannelCategoryFilter;
-    onCategoryFilterChange: (value: ChannelCategoryFilter) => void;
+    sortMode: ChannelSortMode;
+    onSortModeChange: (value: ChannelSortMode) => void;
     className?: string;
 }
 
 const LiveTvChannelSearchBar = ({
     searchTerm,
     onSearchTermChange,
-    categoryFilter,
-    onCategoryFilterChange,
+    sortMode,
+    onSortModeChange,
     className,
 }: LiveTvChannelSearchBarProps) => {
     const { t } = useTranslation('live');
+    const nextSort: ChannelSortMode = sortMode === 'number' ? 'name' : 'number';
 
     return (
         <ButtonGroup className={className}>
@@ -67,22 +40,14 @@ const LiveTvChannelSearchBar = ({
                     </Button>
                 </InputGroupAddon>
             </InputGroup>
-            <Select
-                value={categoryFilter}
-                onValueChange={(v) => onCategoryFilterChange(v as ChannelCategoryFilter)}
+            <Button
+                variant="outline"
+                size="icon"
+                onClick={() => onSortModeChange(nextSort)}
+                title={sortMode === 'number' ? t('sort_by_number') : t('sort_by_name')}
             >
-                <SelectTrigger className="min-w-30 sm:min-w-40">
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    {ALL_CATEGORY_FILTERS.map((filter) => (
-                        <SelectItem key={filter} value={filter}>
-                            {CATEGORY_FILTER_ICONS[filter]}
-                            {t(`filter_${filter}`)}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
+                {sortMode === 'number' ? <ArrowDown01 /> : <ArrowDownAZ />}
+            </Button>
         </ButtonGroup>
     );
 };

@@ -84,6 +84,7 @@ export * from './hooks/useLibraryItems';
 export * from './hooks/useLike';
 export * from './hooks/useLiveTvChannels';
 export * from './hooks/useLiveTvPrograms';
+export * from './hooks/useLiveTvRecordings';
 export * from './hooks/useLocalTrailers';
 export * from './hooks/useLogin';
 export * from './hooks/useMediaBarItems';
