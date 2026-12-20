@@ -32,6 +32,15 @@ tasks:
             - backend
             - frontend
 
+    format:
+        desc: Format every package that checkup checks
+        deps:
+            - format:frontend
+            - tv-frontend:format
+            - core:format
+            - tizen:format
+            - webos:format
+
     checkup:
         desc: Run all checks (lint, format, and tests)
         deps:

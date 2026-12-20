@@ -2,7 +2,8 @@ import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models';
 import {
     getLibraryItemTypes,
     getLibraryType,
-    type DetailField, type RecentlyAddedSection,
+    type DetailField,
+    type RecentlyAddedSection,
 } from '@pelagica/core';
 import { useTranslation } from 'react-i18next';
 import { isSupportedLibrary } from '../../utils/supportedLibraryCollectionTypes';
