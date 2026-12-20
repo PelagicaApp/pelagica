@@ -122,6 +122,7 @@ export * from './hooks/useServerBranding';
 export * from './hooks/useServerInfo';
 export * from './hooks/useSession';
 export * from './hooks/useSimilarItems';
+export * from './hooks/useSpecialFeatures';
 export * from './hooks/useStudioItems';
 export * from './hooks/useStudiosApi';
 export * from './hooks/useUpcomingEpisodes';

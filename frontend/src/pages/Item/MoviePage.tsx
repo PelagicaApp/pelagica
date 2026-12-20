@@ -3,6 +3,7 @@ import BaseMediaPage from './BaseMediaPage';
 import { getPrimaryImageUrl, getLogoUrl } from '@pelagica/core';
 import { ImageOff } from 'lucide-react';
 import PeopleRow from './PeopleRow';
+import ExtrasRow from './ExtrasRow';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import CollectionRows from './CollectionRows';
@@ -141,6 +142,10 @@ const MoviePage = ({ item, config }: MoviePageProps) => {
                     </div>
                 </div>
 
+                <ExtrasRow
+                    title={<h3 className="text-3xl font-bold">{t('extras')}</h3>}
+                    item={item}
+                />
                 <PeopleRow
                     title={<h3 className="text-3xl font-bold">{t('cast_and_crew')}</h3>}
                     people={item.People || []}

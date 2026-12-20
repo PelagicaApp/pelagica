@@ -6,6 +6,7 @@ import PlayButton from '../components/PlayButton';
 import WatchlistButton from '../components/WatchlistButton';
 import FavoriteButton from '../components/FavoriteButton';
 import ItemRow from '../components/ItemRow';
+import ExtrasRow from '../components/ExtrasRow';
 import TrailerButton from '../components/TrailerButton';
 import PlayStateButton from '../components/PlayStateButton';
 import CollectionRows from '../components/CollectionRows';
@@ -34,6 +35,8 @@ const MovieDetail = () => {
                     )
                 }
             />
+
+            <ExtrasRow itemId={itemId} />
 
             <CollectionRows itemId={itemId} config={config} />
 

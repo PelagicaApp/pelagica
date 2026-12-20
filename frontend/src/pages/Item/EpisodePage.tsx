@@ -16,6 +16,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import PeopleRow from './PeopleRow';
+import ExtrasRow from './ExtrasRow';
 import JellyfinItemKindIcon from '@/components/JellyfinItemKindIcon';
 import MediaInfoDialog from '../../components/MediaInfoDialog';
 import FavoriteButton from '../../components/FavoriteButton';
@@ -204,6 +205,10 @@ const EpisodePage = ({ item, config }: EpisodePageProps) => {
                     episodeDisplay={config.itemPage?.episodeDisplay || 'row'}
                 />
 
+                <ExtrasRow
+                    title={<h3 className="text-3xl font-bold">{t('extras')}</h3>}
+                    item={item}
+                />
                 {/* Cast & Crew */}
                 <PeopleRow
                     people={item.People || []}
