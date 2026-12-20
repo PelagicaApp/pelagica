@@ -210,6 +210,7 @@ const LiveTvGuide = ({ channels, totalChannels, isLoading, isError }: LiveTvGuid
     });
     const programsByChannel = useMemo(() => groupProgramsByChannel(programs), [programs]);
 
+    // eslint-disable-next-line react-hooks/incompatible-library
     const rowVirtualizer = useVirtualizer({
         count: channels.length,
         getScrollElement: () => scrollRef.current,
