@@ -1,0 +1,1 @@
+export{t as iconsData}from"./SettingsPage-D7emkfrI.js";
