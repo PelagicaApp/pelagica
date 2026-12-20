@@ -10,11 +10,11 @@
         "@pelagica/core": "workspace:*"
     },
     "peerDependencies": {
-        "video.js": "^8.23.7"
+        "video.js": "^8.24.2"
     },
     "devDependencies": {
         "@types/react": "^19.3.3",
         "typescript": "~5.9.3",
-        "video.js": "^8.23.7"
+        "video.js": "^8.24.2"
     }
 }
