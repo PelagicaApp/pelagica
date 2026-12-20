@@ -13,7 +13,7 @@
     },
     "dependencies": {
         "@jellyfin/sdk": "^1.0.2",
-        "@pelagica/i18n": "^1.1.20",
+        "@pelagica/i18n": "^1.1.22",
         "axios": "^1.20.0",
         "country-flag-icons": "^1.6.19",
         "i18next": "^27.2.12",

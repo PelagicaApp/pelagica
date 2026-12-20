@@ -1,10 +1,28 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
-import { Link, useNavigate } from 'react-router';
-import { SearchIcon, TriangleAlert, Tv } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import {
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Play,
+    SearchIcon,
+    TriangleAlert,
+    Tv,
+} from 'lucide-react';
+import { useLiveTvProgramWindows } from '@pelagica/core';
 import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Empty,
     EmptyDescription,
@@ -12,190 +30,241 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from '@/components/ui/empty';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useLiveTvChannels, type UseLiveTvChannelsOptions } from '@pelagica/core';
-import { useLiveTvPrograms } from '@pelagica/core';
-import { getPrimaryImageUrl, type ImageSize } from '@pelagica/core';
-import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models';
 import { cn } from '@/lib/utils';
+import { buildPlayerUrl } from '@/utils/playerUrl';
+import ChannelLogo from './ChannelLogo';
+import ProgramBadges from './ProgramBadges';
+import { useProgramDetails } from './ProgramDetailsSheet';
+import {
+    CATEGORY_STYLES,
+    formatTime,
+    getChannelNumber,
+    getProgramCategory,
+    getWindowStart,
+    groupProgramsByChannel,
+    PROGRAM_WINDOW_MS,
+    useNow,
+} from './liveTvUtils';
 
-const CHANNEL_COL_WIDTH = 180;
+const CHANNEL_COL_WIDTH = 200;
 const ROW_HEIGHT = 64;
-const HEADER_HEIGHT = 32;
+const ROW_GAP = 6;
+const HEADER_HEIGHT = 36;
 const PX_PER_MINUTE = 5;
-const LOOKBACK_MINUTES = 60;
-const FORWARD_HOURS = 24;
-const GUIDE_WINDOW_MINUTES = LOOKBACK_MINUTES + FORWARD_HOURS * 60;
-const GUIDE_WIDTH = GUIDE_WINDOW_MINUTES * PX_PER_MINUTE;
-const CHANNEL_LOGO_SIZE: ImageSize = { maxWidth: 80, maxHeight: 45 };
-const NOW_SCROLL_LEFT_PADDING = 80;
+const MINUTE_MS = 60000;
+const SLOT_MINUTES = 30;
+const LOOKBACK_MS = 60 * MINUTE_MS;
+const GUIDE_DAYS = 7;
+const JUMP_MS = 2 * 60 * MINUTE_MS;
+const NOW_SCROLL_PADDING_PX = 80;
 
-function roundDownToHalfHour(date: Date): Date {
-    const d = new Date(date);
+function roundDownToSlot(ms: number): number {
+    const d = new Date(ms);
     d.setSeconds(0, 0);
-    d.setMinutes(d.getMinutes() < 30 ? 0 : 30);
-    return d;
+    d.setMinutes(d.getMinutes() - (d.getMinutes() % SLOT_MINUTES));
+    return d.getTime();
 }
 
-function formatTime(date: Date): string {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function startOfDay(ms: number): number {
+    const d = new Date(ms);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
 }
 
-function formatRange(startDate?: string | null, endDate?: string | null): string {
-    if (!startDate || !endDate) return '';
-    return `${formatTime(new Date(startDate))} - ${formatTime(new Date(endDate))}`;
+function msToPx(ms: number) {
+    return (ms / MINUTE_MS) * PX_PER_MINUTE;
 }
 
-interface ProgramSegment {
+function pxToMs(px: number) {
+    return (px / PX_PER_MINUTE) * MINUTE_MS;
+}
+
+interface GuideCellProps {
     program: BaseItemDto;
     left: number;
     width: number;
+    now: number;
+    onOpen: () => void;
 }
 
-interface GuideGap {
-    left: number;
-    width: number;
-}
-
-function getGaps(segments: ProgramSegment[], guideWidth: number): GuideGap[] {
-    const gaps: GuideGap[] = [];
-    let cursor = 0;
-    for (const segment of segments) {
-        if (segment.left > cursor) gaps.push({ left: cursor, width: segment.left - cursor });
-        cursor = Math.max(cursor, segment.left + segment.width);
-    }
-    if (cursor < guideWidth) gaps.push({ left: cursor, width: guideWidth - cursor });
-    return gaps;
-}
-
-function formatEpisodeInfo(program: BaseItemDto, t: TFunction): string | undefined {
-    const season = program.ParentIndexNumber;
-    const episode = program.IndexNumber;
-    const title = program.EpisodeTitle;
-    if (season == null && episode == null && !title) return undefined;
-    return [
-        season != null ? t('live:guide_season', { number: season }) : undefined,
-        episode != null ? t('live:guide_episode', { number: episode }) : undefined,
-        title || undefined,
-    ]
-        .filter(Boolean)
-        .join(' · ');
-}
-
-const ChannelLogo = ({
-    channelId,
-    imageTag,
-    alt,
-}: {
-    channelId: string;
-    imageTag?: string | null;
-    alt: string;
-}) => {
-    const [error, setError] = useState(false);
-
-    if (error) {
-        return (
-            <div className="w-10 h-5.5 shrink-0 flex items-center justify-center rounded bg-muted">
-                <Tv className="w-3.5 h-3.5 text-muted-foreground" />
-            </div>
-        );
-    }
+const GuideCell = ({ program, left, width, now, onOpen }: GuideCellProps) => {
+    const start = new Date(program.StartDate!).getTime();
+    const end = new Date(program.EndDate!).getTime();
+    const isCurrent = start <= now && now < end;
+    const isPast = end <= now;
+    const category = getProgramCategory(program);
 
     return (
-        <img
-            src={getPrimaryImageUrl(channelId, CHANNEL_LOGO_SIZE, imageTag)}
-            alt={alt}
-            className="w-10 h-5.5 object-contain shrink-0"
-            loading="lazy"
-            onError={() => setError(true)}
-        />
+        <button
+            type="button"
+            onClick={onOpen}
+            className={cn(
+                'absolute top-0 bottom-0 flex flex-col justify-center gap-0.5 rounded-md pl-3 pr-2 text-left text-xs overflow-hidden cursor-pointer transition-colors',
+                isCurrent
+                    ? 'bg-primary/10 ring-1 ring-inset ring-primary/40 hover:bg-primary/20'
+                    : 'bg-muted/50 hover:bg-muted',
+                isPast && 'opacity-50 hover:opacity-80'
+            )}
+            style={{ left: left + 2, width: Math.max(0, width - 4) }}
+            title={program.Name ?? undefined}
+        >
+            {category && (
+                <span
+                    className={cn(
+                        'absolute left-0 top-2 bottom-2 w-0.75 rounded-full',
+                        CATEGORY_STYLES[category].bar
+                    )}
+                />
+            )}
+            <span className="flex items-center gap-1.5 min-w-0">
+                <span className="font-medium line-clamp-1">{program.Name}</span>
+                {width > 160 && (
+                    <ProgramBadges
+                        program={program}
+                        showCategory={false}
+                        className="shrink-0 flex-nowrap"
+                    />
+                )}
+            </span>
+            {width > 70 && (
+                <span className="text-muted-foreground line-clamp-1 tabular-nums">
+                    {formatTime(program.StartDate!)} – {formatTime(program.EndDate!)}
+                </span>
+            )}
+        </button>
     );
 };
 
 interface LiveTvGuideProps {
-    searchTerm: string;
-    categoryOptions: Partial<UseLiveTvChannelsOptions>;
+    channels: BaseItemDto[];
+    totalChannels: number;
+    isLoading: boolean;
+    isError: boolean;
 }
 
-const LiveTvGuide = ({ searchTerm, categoryOptions }: LiveTvGuideProps) => {
+const LiveTvGuide = ({ channels, totalChannels, isLoading, isError }: LiveTvGuideProps) => {
     const { t } = useTranslation(['live', 'common']);
     const navigate = useNavigate();
+    const { openProgram } = useProgramDetails();
+    const now = useNow();
     const scrollRef = useRef<HTMLDivElement>(null);
-    const [guideStart] = useState(() =>
-        roundDownToHalfHour(new Date(Date.now() - LOOKBACK_MINUTES * 60000))
-    );
-    const [now, setNow] = useState(() => Date.now());
+    const hasScrolledToNow = useRef(false);
 
-    useEffect(() => {
-        const interval = setInterval(() => setNow(Date.now()), 60000);
-        return () => clearInterval(interval);
-    }, []);
-
+    // Fixed for the lifetime of the guide so pixel positions don't shift while scrolling
+    const [guideStart] = useState(() => roundDownToSlot(Date.now() - LOOKBACK_MS));
     const guideEnd = useMemo(
-        () => new Date(guideStart.getTime() + GUIDE_WINDOW_MINUTES * 60000),
+        () => startOfDay(guideStart) + GUIDE_DAYS * 24 * 60 * MINUTE_MS,
         [guideStart]
     );
+    const guideWidth = msToPx(guideEnd - guideStart);
 
-    const {
-        data: channelsData,
-        isLoading: isLoadingChannels,
-        isError: isChannelsError,
-    } = useLiveTvChannels({
-        limit: 200,
-        ...categoryOptions,
-    });
-    const allChannels = useMemo(() => channelsData?.items ?? [], [channelsData]);
-    const channels = useMemo(() => {
-        const query = searchTerm.trim().toLowerCase();
-        if (!query) return allChannels;
-        return allChannels.filter((channel) => channel.Name?.toLowerCase().includes(query));
-    }, [allChannels, searchTerm]);
+    const [viewport, setViewport] = useState({ left: 0, width: 1200 });
+    const frameRef = useRef<number | null>(null);
+    const updateViewport = useCallback(() => {
+        if (frameRef.current !== null) return;
+        frameRef.current = requestAnimationFrame(() => {
+            frameRef.current = null;
+            const el = scrollRef.current;
+            if (!el) return;
+            setViewport((prev) => {
+                const next = {
+                    left: el.scrollLeft,
+                    width: el.clientWidth - CHANNEL_COL_WIDTH,
+                };
+                return prev.left === next.left && prev.width === next.width ? prev : next;
+            });
+        });
+    }, []);
+
+    useEffect(() => {
+        window.addEventListener('resize', updateViewport);
+        return () => {
+            window.removeEventListener('resize', updateViewport);
+            if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+        };
+    }, [updateViewport]);
+
+    // Visible time range, padded by one screen on each side so scrolling doesn't show blanks
+    const visibleStart = guideStart + pxToMs(viewport.left);
+    const visibleEnd = visibleStart + pxToMs(viewport.width);
+    const bufferMs = pxToMs(viewport.width);
+    const renderStart = Math.max(guideStart, visibleStart - bufferMs);
+    const renderEnd = Math.min(guideEnd, visibleEnd + bufferMs);
+
+    const firstWindow = getWindowStart(renderStart);
+    const lastWindow = getWindowStart(renderEnd);
+    const windowStarts = useMemo(() => {
+        const starts: Date[] = [];
+        for (let w = firstWindow; w <= lastWindow; w += PROGRAM_WINDOW_MS) starts.push(new Date(w));
+        return starts;
+    }, [firstWindow, lastWindow]);
+
     const channelIds = useMemo(
         () => channels.map((c) => c.Id).filter((id): id is string => Boolean(id)),
         [channels]
     );
-
-    const { data: programs, isLoading: isLoadingPrograms } = useLiveTvPrograms({
+    const { programs, isLoading: isLoadingPrograms } = useLiveTvProgramWindows({
         channelIds,
-        startDate: guideStart,
-        endDate: guideEnd,
+        windowStarts,
+        windowMs: PROGRAM_WINDOW_MS,
+    });
+    const programsByChannel = useMemo(() => groupProgramsByChannel(programs), [programs]);
+
+    // eslint-disable-next-line react-hooks/incompatible-library
+    const rowVirtualizer = useVirtualizer({
+        count: channels.length,
+        getScrollElement: () => scrollRef.current,
+        estimateSize: () => ROW_HEIGHT + ROW_GAP,
+        overscan: 6,
+        paddingStart: HEADER_HEIGHT + ROW_GAP,
     });
 
-    const programsByChannel = useMemo(() => {
-        const map = new Map<string, BaseItemDto[]>();
-        for (const program of programs ?? []) {
-            if (!program.ChannelId || !program.StartDate || !program.EndDate) continue;
-            const list = map.get(program.ChannelId) ?? [];
-            list.push(program);
-            map.set(program.ChannelId, list);
-        }
-        return map;
-    }, [programs]);
-
-    const timeSlots = useMemo(() => {
-        const slots: Date[] = [];
-        for (let i = 0; i < GUIDE_WINDOW_MINUTES; i += 30) {
-            slots.push(new Date(guideStart.getTime() + i * 60000));
-        }
-        return slots;
-    }, [guideStart]);
-
-    const nowOffsetPx = ((now - guideStart.getTime()) / 60000) * PX_PER_MINUTE;
-    const showNowLine = now >= guideStart.getTime() && now <= guideEnd.getTime();
-
-    const getOffsetPx = useCallback(
-        (dateStr: string) =>
-            ((new Date(dateStr).getTime() - guideStart.getTime()) / 60000) * PX_PER_MINUTE,
+    const scrollToTime = useCallback(
+        (ms: number, behavior: ScrollBehavior = 'smooth') => {
+            scrollRef.current?.scrollTo({
+                left: Math.max(0, msToPx(ms - guideStart) - NOW_SCROLL_PADDING_PX),
+                behavior,
+            });
+        },
         [guideStart]
     );
 
-    useEffect(() => {
-        if (isLoadingChannels) return;
-        scrollRef.current?.scrollTo({ left: Math.max(0, nowOffsetPx - NOW_SCROLL_LEFT_PADDING) });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoadingChannels]);
+    useLayoutEffect(() => {
+        if (isLoading || hasScrolledToNow.current || !scrollRef.current) return;
+        hasScrolledToNow.current = true;
+        scrollToTime(Date.now(), 'auto');
+        updateViewport();
+    }, [isLoading, scrollToTime, updateViewport]);
 
-    if (!isLoadingChannels && isChannelsError) {
+    const timeSlots = useMemo(() => {
+        const slots: number[] = [];
+        const slotMs = SLOT_MINUTES * MINUTE_MS;
+        const first = Math.max(guideStart, Math.floor(renderStart / slotMs) * slotMs);
+        for (let s = first; s < renderEnd; s += slotMs) slots.push(s);
+        return slots;
+    }, [guideStart, renderStart, renderEnd]);
+
+    const days = useMemo(() => {
+        const result: number[] = [];
+        for (let d = startOfDay(guideStart); d < guideEnd; d += 24 * 60 * MINUTE_MS) {
+            result.push(startOfDay(d + 12 * 60 * MINUTE_MS)); // DST-safe
+        }
+        return result;
+    }, [guideStart, guideEnd]);
+    const visibleDay = startOfDay(visibleStart + pxToMs(NOW_SCROLL_PADDING_PX));
+
+    const formatDayLabel = (day: number) => {
+        const today = startOfDay(Date.now());
+        if (day === today) return t('live:today');
+        if (day === startOfDay(today + 36 * 60 * MINUTE_MS)) return t('live:tomorrow');
+        return new Date(day).toLocaleDateString([], {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'short',
+        });
+    };
+
+    if (isError) {
         return (
             <Empty>
                 <EmptyHeader>
@@ -209,7 +278,7 @@ const LiveTvGuide = ({ searchTerm, categoryOptions }: LiveTvGuideProps) => {
         );
     }
 
-    if (!isLoadingChannels && allChannels.length === 0) {
+    if (!isLoading && totalChannels === 0) {
         return (
             <Empty>
                 <EmptyHeader>
@@ -223,7 +292,7 @@ const LiveTvGuide = ({ searchTerm, categoryOptions }: LiveTvGuideProps) => {
         );
     }
 
-    if (!isLoadingChannels && channels.length === 0) {
+    if (!isLoading && channels.length === 0) {
         return (
             <Empty>
                 <EmptyHeader>
@@ -237,186 +306,232 @@ const LiveTvGuide = ({ searchTerm, categoryOptions }: LiveTvGuideProps) => {
         );
     }
 
+    const nowPx = msToPx(now - guideStart);
+    const showNowLine = now >= renderStart && now <= renderEnd;
+    const totalHeight = rowVirtualizer.getTotalSize();
+
     return (
         <div className="flex flex-col gap-3 mt-2">
-            {isLoadingChannels ? (
-                <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => scrollToTime(Date.now())}>
+                    <Clock />
+                    {t('live:guide_now')}
+                </Button>
+                <ButtonGroup>
+                    <Button
+                        variant="outline"
+                        size="icon-sm"
+                        title={t('live:guide_earlier')}
+                        onClick={() =>
+                            scrollToTime(visibleStart + pxToMs(NOW_SCROLL_PADDING_PX) - JUMP_MS)
+                        }
+                    >
+                        <ChevronLeft />
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="icon-sm"
+                        title={t('live:guide_later')}
+                        onClick={() =>
+                            scrollToTime(visibleStart + pxToMs(NOW_SCROLL_PADDING_PX) + JUMP_MS)
+                        }
+                    >
+                        <ChevronRight />
+                    </Button>
+                </ButtonGroup>
+                <Select
+                    value={String(visibleDay)}
+                    onValueChange={(value) => {
+                        const day = Number(value);
+                        scrollToTime(day === startOfDay(Date.now()) ? Date.now() : day);
+                    }}
+                >
+                    <SelectTrigger size="sm" className="min-w-40">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {days.map((day) => (
+                            <SelectItem key={day} value={String(day)}>
+                                {formatDayLabel(day)}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <div className="ml-auto hidden md:flex items-center gap-3 text-xs text-muted-foreground">
+                    {(['movie', 'series', 'sports', 'news', 'kids'] as const).map((category) => (
+                        <span key={category} className="flex items-center gap-1.5">
+                            <span
+                                className={cn('size-2 rounded-full', CATEGORY_STYLES[category].bar)}
+                            />
+                            {t(`live:filter_${category === 'movie' ? 'movies' : category}`)}
+                        </span>
+                    ))}
+                </div>
+            </div>
+
+            {isLoading ? (
+                <div className="flex flex-col gap-1.5">
                     {Array.from({ length: 8 }).map((_, i) => (
                         <Skeleton key={i} className="h-16 w-full" />
                     ))}
                 </div>
             ) : (
-                <div ref={scrollRef} className="overflow-x-auto">
-                    <div className="relative" style={{ width: CHANNEL_COL_WIDTH + GUIDE_WIDTH }}>
-                        <div className="flex sticky top-0 z-40 bg-background/95 backdrop-blur-sm">
+                <div
+                    ref={scrollRef}
+                    onScroll={updateViewport}
+                    className="relative overflow-auto rounded-lg border h-[calc(100dvh-14rem)] min-h-96 overscroll-contain"
+                >
+                    <div
+                        className="relative"
+                        style={{ width: CHANNEL_COL_WIDTH + guideWidth, height: totalHeight }}
+                    >
+                        {/* Time header */}
+                        <div
+                            className="sticky top-0 z-40 flex border-b bg-background/95 backdrop-blur-sm"
+                            style={{ height: HEADER_HEIGHT }}
+                        >
                             <div
-                                className="sticky left-0 z-40 bg-background shrink-0"
-                                style={{ width: CHANNEL_COL_WIDTH, height: HEADER_HEIGHT }}
+                                className="sticky left-0 z-50 shrink-0 bg-background border-r"
+                                style={{ width: CHANNEL_COL_WIDTH }}
                             />
-                            <div
-                                className="relative shrink-0"
-                                style={{ width: GUIDE_WIDTH, height: HEADER_HEIGHT }}
-                            >
-                                {timeSlots.map((slot, i) => (
+                            <div className="relative shrink-0" style={{ width: guideWidth }}>
+                                {timeSlots.map((slot) => {
+                                    const isMidnight =
+                                        new Date(slot).getHours() === 0 &&
+                                        new Date(slot).getMinutes() === 0;
+                                    return (
+                                        <div
+                                            key={slot}
+                                            className="absolute bottom-0 top-0 flex items-center gap-1.5 pl-2 border-l text-xs text-muted-foreground"
+                                            style={{ left: msToPx(slot - guideStart) }}
+                                        >
+                                            {isMidnight && (
+                                                <span className="font-semibold text-foreground">
+                                                    {formatDayLabel(slot)}
+                                                </span>
+                                            )}
+                                            <span className="tabular-nums">
+                                                {formatTime(new Date(slot))}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
+                                {showNowLine && (
                                     <div
-                                        key={i}
-                                        className="absolute bottom-1.5 flex items-center gap-1 text-xs text-muted-foreground"
-                                        style={{ left: i * 30 * PX_PER_MINUTE }}
+                                        className="absolute bottom-1 -translate-x-1/2 rounded-full bg-primary px-1.5 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums"
+                                        style={{ left: nowPx }}
                                     >
-                                        <span className="w-px h-2 bg-border" />
-                                        {formatTime(slot)}
+                                        {formatTime(new Date(now))}
                                     </div>
-                                ))}
+                                )}
                             </div>
                         </div>
 
-                        {channels.map((channel) => {
-                            const channelPrograms = programsByChannel.get(channel.Id!) ?? [];
-                            const segments: ProgramSegment[] = channelPrograms
-                                .map((program) => {
-                                    const left = Math.max(0, getOffsetPx(program.StartDate!));
-                                    const right = Math.min(
-                                        GUIDE_WIDTH,
-                                        getOffsetPx(program.EndDate!)
-                                    );
-                                    return { program, left, width: right - left };
-                                })
-                                .filter((segment) => segment.width > 0)
-                                .sort((a, b) => a.left - b.left);
-                            const gaps = getGaps(segments, GUIDE_WIDTH);
+                        {/* "Now" marker across all rows */}
+                        {showNowLine && (
+                            <div
+                                className="absolute w-0.5 bg-primary z-20 pointer-events-none"
+                                style={{
+                                    left: CHANNEL_COL_WIDTH + nowPx - 1,
+                                    top: HEADER_HEIGHT,
+                                    height: totalHeight - HEADER_HEIGHT,
+                                }}
+                            />
+                        )}
+
+                        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                            const channel = channels[virtualRow.index];
+                            const number = getChannelNumber(channel);
+                            const visiblePrograms = (
+                                programsByChannel.get(channel.Id!) ?? []
+                            ).filter(
+                                (p) =>
+                                    new Date(p.EndDate!).getTime() > renderStart &&
+                                    new Date(p.StartDate!).getTime() < renderEnd
+                            );
                             return (
                                 <div
                                     key={channel.Id}
-                                    className="flex isolate mb-1.5 last:mb-0"
-                                    style={{ height: ROW_HEIGHT }}
+                                    className="absolute left-0 flex w-full"
+                                    style={{
+                                        top: virtualRow.start,
+                                        height: ROW_HEIGHT,
+                                    }}
                                 >
-                                    <div
-                                        className="sticky left-0 z-30 bg-background shrink-0 rounded-l-lg flex items-center gap-2 px-2 cursor-pointer hover:bg-muted transition-colors"
+                                    <button
+                                        type="button"
+                                        className="group sticky left-0 z-30 shrink-0 flex items-center gap-2 px-3 bg-background border-r text-left cursor-pointer hover:bg-muted transition-colors"
                                         style={{ width: CHANNEL_COL_WIDTH }}
-                                        onClick={() => navigate(`/play/${channel.Id}`)}
+                                        onClick={() =>
+                                            navigate(buildPlayerUrl(channel.Id!, '/live'))
+                                        }
+                                        title={t('live:guide_watch_channel')}
                                     >
-                                        <ChannelLogo
-                                            channelId={channel.Id!}
-                                            imageTag={channel.ImageTags?.Primary}
-                                            alt=""
-                                        />
+                                        <span className="w-8 shrink-0 text-right text-xs font-semibold tabular-nums text-muted-foreground">
+                                            {number}
+                                        </span>
+                                        <div className="relative shrink-0">
+                                            <ChannelLogo
+                                                channelId={channel.Id!}
+                                                imageTag={channel.ImageTags?.Primary}
+                                            />
+                                            <span className="absolute inset-0 flex items-center justify-center rounded bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <Play className="size-3.5 text-white fill-white" />
+                                            </span>
+                                        </div>
                                         <span className="text-sm line-clamp-2">{channel.Name}</span>
-                                    </div>
+                                    </button>
                                     <div
                                         className="relative shrink-0"
-                                        style={{ width: GUIDE_WIDTH }}
+                                        style={{ width: guideWidth }}
                                     >
-                                        {showNowLine && (
+                                        {visiblePrograms.length === 0 && (
                                             <div
-                                                className="absolute top-0 bottom-0 w-px bg-primary z-10 pointer-events-none"
-                                                style={{ left: nowOffsetPx }}
-                                            />
-                                        )}
-                                        {gaps.map((gap, i) => (
-                                            <div
-                                                key={`gap-${i}`}
-                                                className="absolute top-1.5 bottom-1.5 flex items-center justify-center rounded-lg border border-dashed border-border/50 text-xs text-muted-foreground/70 overflow-hidden"
+                                                className={cn(
+                                                    'absolute top-0 bottom-0 flex items-center rounded-md px-3 text-xs text-muted-foreground/70',
+                                                    isLoadingPrograms
+                                                        ? 'bg-muted/30 animate-pulse'
+                                                        : 'border border-dashed border-border/60'
+                                                )}
                                                 style={{
-                                                    left: gap.left + 2,
-                                                    width: Math.max(0, gap.width - 4),
+                                                    left: msToPx(renderStart - guideStart) + 2,
+                                                    width: msToPx(renderEnd - renderStart) - 4,
                                                 }}
                                             >
-                                                {gap.width > 60 && (
-                                                    <span className="line-clamp-1 px-1">
+                                                {!isLoadingPrograms && (
+                                                    <span
+                                                        className="sticky"
+                                                        style={{ left: CHANNEL_COL_WIDTH + 12 }}
+                                                    >
                                                         {t('live:guide_no_data')}
                                                     </span>
                                                 )}
                                             </div>
-                                        ))}
-                                        {segments.map(({ program, left, width }) => {
-                                            const startMs = new Date(program.StartDate!).getTime();
-                                            const endMs = new Date(program.EndDate!).getTime();
-                                            const isCurrent = startMs <= now && now <= endMs;
-                                            const episodeInfo = formatEpisodeInfo(program, t);
+                                        )}
+                                        {visiblePrograms.map((program) => {
+                                            const start = Math.max(
+                                                guideStart,
+                                                new Date(program.StartDate!).getTime()
+                                            );
+                                            const end = Math.min(
+                                                guideEnd,
+                                                new Date(program.EndDate!).getTime()
+                                            );
                                             return (
-                                                <Popover key={program.Id}>
-                                                    <PopoverTrigger asChild>
-                                                        <button
-                                                            className={cn(
-                                                                'absolute top-1.5 bottom-1.5 rounded-lg px-2 py-1 text-left text-xs overflow-hidden hover:bg-muted transition-colors cursor-pointer',
-                                                                isCurrent
-                                                                    ? 'bg-primary/10 border border-primary/40'
-                                                                    : 'bg-muted/40'
-                                                            )}
-                                                            style={{
-                                                                left: left + 2,
-                                                                width: Math.max(0, width - 4),
-                                                            }}
-                                                        >
-                                                            <span className="font-medium line-clamp-1">
-                                                                {program.Name}
-                                                            </span>
-                                                            <span className="text-muted-foreground line-clamp-1">
-                                                                {formatRange(
-                                                                    program.StartDate,
-                                                                    program.EndDate
-                                                                )}
-                                                            </span>
-                                                        </button>
-                                                    </PopoverTrigger>
-                                                    <PopoverContent className="w-100 p-0 overflow-hidden">
-                                                        <div className="relative w-full aspect-video bg-muted flex items-center justify-center">
-                                                            <Skeleton className="absolute inset-0 w-full h-full" />
-                                                            <img
-                                                                src={getPrimaryImageUrl(
-                                                                    program.Id! || '',
-                                                                    { maxHeight: 300 },
-                                                                    program.ImageTags?.Primary
-                                                                )}
-                                                                alt={program.Name + ' Primary'}
-                                                                className={[
-                                                                    'object-cover w-full h-full relative z-10',
-                                                                    'transition-[filter,opacity] duration-700 ease-out blur-0 opacity-100',
-                                                                ].join(' ')}
-                                                            />
-                                                        </div>
-                                                        <div className="flex flex-col gap-2 p-4">
-                                                            <p className="font-medium">
-                                                                {program.Name}
-                                                            </p>
-                                                            <p className="text-xs text-muted-foreground -mt-1">
-                                                                {formatRange(
-                                                                    program.StartDate,
-                                                                    program.EndDate
-                                                                )}
-                                                            </p>
-                                                            {episodeInfo && (
-                                                                <p className="text-sm">
-                                                                    {episodeInfo}
-                                                                </p>
-                                                            )}
-                                                            {program.Overview && (
-                                                                <p className="text-sm line-clamp-3 text-muted-foreground">
-                                                                    {program.Overview}
-                                                                </p>
-                                                            )}
-                                                            <Button
-                                                                size="sm"
-                                                                className="mt-1 w-full"
-                                                                asChild
-                                                            >
-                                                                <Link to={`/play/${channel.Id}`}>
-                                                                    {t('live:guide_watch_channel')}
-                                                                </Link>
-                                                            </Button>
-                                                        </div>
-                                                    </PopoverContent>
-                                                </Popover>
+                                                <GuideCell
+                                                    key={program.Id}
+                                                    program={program}
+                                                    left={msToPx(start - guideStart)}
+                                                    width={msToPx(end - start)}
+                                                    now={now}
+                                                    onOpen={() => openProgram(program, channel)}
+                                                />
                                             );
                                         })}
                                     </div>
                                 </div>
                             );
                         })}
-
-                        {isLoadingPrograms && (
-                            <div className="absolute inset-0 top-8 bg-background/40 pointer-events-none" />
-                        )}
                     </div>
                 </div>
             )}

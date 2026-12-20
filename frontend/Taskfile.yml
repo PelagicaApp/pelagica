@@ -61,7 +61,7 @@ tasks:
         cmds:
             - pnpm exec eslint . --fix
 
-    format:
+    format:frontend:
         desc: Format frontend code with Prettier
         deps:
             - install-frontend

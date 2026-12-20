@@ -14,6 +14,7 @@ import {
     Info,
     Minimize,
     SkipBack,
+    ListVideo,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -51,6 +52,7 @@ import {
 } from '@/utils/localstorageLastlanguage';
 import { useConfig } from '@pelagica/core';
 import { cn } from '../../lib/utils';
+import LiveChannelGuide from './LiveChannelGuide';
 
 function getPrimaryTrickplayInfo(trickplay?: BaseItemDto['Trickplay']) {
     if (!trickplay) return null;
@@ -110,6 +112,7 @@ interface PlayerControlsProps {
     nextItem?: BaseItemDto | null;
     srcUrl: string;
     containerRef: React.RefObject<HTMLDivElement | null>;
+    liveChannels?: BaseItemDto[];
 }
 
 const PlayerControls = ({
@@ -126,6 +129,7 @@ const PlayerControls = ({
     nextItem,
     srcUrl,
     containerRef,
+    liveChannels,
 }: PlayerControlsProps) => {
     const { t } = useTranslation('player');
     const [isPlaying, setIsPlaying] = useState(false);
@@ -154,6 +158,12 @@ const PlayerControls = ({
     const { data: session } = useSession(item.Id, showStats);
     const [backButtonLogoFailed, setBackButtonLogoFailed] = useState(false);
     const { config } = useConfig();
+    const isLive = item.Type === 'TvChannel';
+    const [showChannelGuide, setShowChannelGuide] = useState(false);
+    const hasChannelGuide = isLive && (liveChannels?.length ?? 0) > 0;
+    const currentProgram = isLive
+        ? liveChannels?.find((channel) => channel.Id === item.Id)?.CurrentProgram
+        : undefined;
 
     const handleBack = () => {
         if (backUrl) {
@@ -238,7 +248,7 @@ const PlayerControls = ({
         };
 
         const handleEnded = () => {
-            if (!nextItem) return;
+            if (!nextItem || isLive) return;
             markItemAsCompleted(item.Id);
             navigate(buildPlayerUrl(nextItem.Id!, backUrl ?? undefined));
         };
@@ -285,6 +295,7 @@ const PlayerControls = ({
         navigate,
         markItemAsCompleted,
         backUrl,
+        isLive,
     ]);
 
     const togglePlay = useCallback(() => {
@@ -394,6 +405,16 @@ const PlayerControls = ({
         player.currentTime(newTime);
     }, [player, duration]);
 
+    const goToNextChannel = useCallback(() => {
+        if (nextItem?.Id)
+            navigate(buildPlayerUrl(nextItem.Id, backUrl ?? undefined), { replace: true });
+    }, [nextItem, backUrl, navigate]);
+    const goToPreviousChannel = useCallback(() => {
+        if (previousItem?.Id)
+            navigate(buildPlayerUrl(previousItem.Id, backUrl ?? undefined), { replace: true });
+    }, [previousItem, backUrl, navigate]);
+    const toggleChannelGuide = useCallback(() => setShowChannelGuide((open) => !open), []);
+
     usePlayerKeyboardControls({
         togglePlay,
         toggleMute,
@@ -401,6 +422,9 @@ const PlayerControls = ({
         togglePiP,
         handleSeekBackward,
         handleSeekForward,
+        onChannelUp: isLive ? goToNextChannel : undefined,
+        onChannelDown: isLive ? goToPreviousChannel : undefined,
+        onToggleGuide: hasChannelGuide ? toggleChannelGuide : undefined,
     });
 
     useVideoRemoteController({
@@ -465,13 +489,12 @@ const PlayerControls = ({
     const backButtonImageId = item.Type === 'Episode' ? item.SeriesId : item.Id;
     const backButtonImageTag = item.Type === 'Episode' ? undefined : item.ImageTags?.Logo;
 
-    const isLive = item.Type === 'TvChannel';
-
     const audioStreams = item.MediaStreams?.filter((s) => s.Type === 'Audio') || [];
     const subtitleStreams = item.MediaStreams?.filter((s) => s.Type === 'Subtitle') || [];
 
     const timeRemaining = duration - currentTime;
     const showNextItemPrompt =
+        !isLive &&
         nextItem &&
         duration > 0 &&
         !dismissedNextItemPrompt &&
@@ -830,10 +853,13 @@ const PlayerControls = ({
                                 variant={'ghost'}
                                 size={'icon-lg'}
                                 className="cursor-pointer"
-                                title={t('previousItem')}
+                                title={isLive ? t('previousChannel') : t('previousItem')}
                                 asChild
                             >
-                                <Link to={buildPlayerUrl(previousItem.Id!, backUrl ?? undefined)}>
+                                <Link
+                                    to={buildPlayerUrl(previousItem.Id!, backUrl ?? undefined)}
+                                    replace={isLive}
+                                >
                                     <SkipBack size={24} />
                                 </Link>
                             </Button>
@@ -851,18 +877,26 @@ const PlayerControls = ({
                                 variant={'ghost'}
                                 size={'icon-lg'}
                                 className="cursor-pointer"
-                                title={t('nextItem')}
+                                title={isLive ? t('nextChannel') : t('nextItem')}
                                 asChild
                             >
-                                <Link to={buildPlayerUrl(nextItem.Id!, backUrl ?? undefined)}>
+                                <Link
+                                    to={buildPlayerUrl(nextItem.Id!, backUrl ?? undefined)}
+                                    replace={isLive}
+                                >
                                     <SkipForward size={24} />
                                 </Link>
                             </Button>
                         )}
                         {isLive ? (
-                            <div className="flex items-center gap-1.5 text-sm ml-2">
-                                <Dot className="text-red-500 -mx-1" size={32} />
-                                {t('live')}
+                            <div className="flex items-center gap-1.5 text-sm ml-2 min-w-0">
+                                <Dot className="text-red-500 -mx-1 shrink-0" size={32} />
+                                <span className="shrink-0">{t('live')}</span>
+                                {currentProgram?.Name && (
+                                    <span className="text-white/70 line-clamp-1">
+                                        · {currentProgram.Name}
+                                    </span>
+                                )}
                             </div>
                         ) : (
                             <div className="text-sm ml-2">
@@ -872,6 +906,17 @@ const PlayerControls = ({
                     </div>
 
                     <div className="flex items-center gap-2">
+                        {hasChannelGuide && (
+                            <Button
+                                variant={'ghost'}
+                                size={'icon-lg'}
+                                onClick={toggleChannelGuide}
+                                className={cn('cursor-pointer', showChannelGuide && 'text-brand')}
+                                title={t('channelGuide')}
+                            >
+                                <ListVideo />
+                            </Button>
+                        )}
                         <Button
                             variant={'ghost'}
                             size={'icon-lg'}
@@ -988,6 +1033,14 @@ const PlayerControls = ({
                     </div>
                 </div>
             </div>
+            {showChannelGuide && hasChannelGuide && (
+                <LiveChannelGuide
+                    channels={liveChannels!}
+                    currentChannelId={item.Id}
+                    backUrl={backUrl ?? undefined}
+                    onClose={() => setShowChannelGuide(false)}
+                />
+            )}
         </>
     );
 };

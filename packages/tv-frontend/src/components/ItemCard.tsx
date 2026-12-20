@@ -13,35 +13,40 @@ const ItemCard = memo(function ItemCard({
     autoFocus,
     className,
     useThumb,
+    landscape,
+    to,
     detail,
 }: {
     item: BaseItemDto;
     autoFocus?: boolean;
     className?: string;
     useThumb?: boolean;
+    landscape?: boolean;
+    to?: string;
     detail?: ReactNode;
 }) {
     const { t } = useTranslation('item');
     const [imageError, setImageError] = useState(false);
 
     const showThumb = useThumb && !!item.ImageTags?.Thumb;
+    const isLandscape = showThumb || !!landscape;
     const imageSrc = item.Id
         ? showThumb
             ? getThumbUrl(item.Id, { width: 640 }, item.ImageTags?.Thumb)
-            : getPrimaryImageUrl(item.Id, { width: 320 })
+            : getPrimaryImageUrl(item.Id, { width: isLandscape ? 640 : 320 })
         : undefined;
 
     return (
         <FocusableCard
-            to={getItemLink(item.Type, item.Id)}
+            to={to ?? getItemLink(item.Type, item.Id)}
             autoFocus={autoFocus}
-            className={cn(showThumb ? 'w-60' : 'w-40', className)}
+            className={cn(isLandscape ? 'w-60' : 'w-40', className)}
         >
             {(focused) => (
                 <>
                     <div
                         className={cn(
-                            showThumb ? 'aspect-video' : 'aspect-2/3',
+                            isLandscape ? 'aspect-video' : 'aspect-2/3',
                             'w-full overflow-hidden rounded-md border border-border bg-muted',
                             focused && FOCUS_RING_LARGE
                         )}

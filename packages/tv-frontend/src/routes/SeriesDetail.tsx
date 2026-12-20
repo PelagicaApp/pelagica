@@ -24,6 +24,7 @@ import PlayButton from '../components/PlayButton';
 import WatchlistButton from '../components/WatchlistButton';
 import FavoriteButton from '../components/FavoriteButton';
 import ItemRow from '../components/ItemRow';
+import ExtrasRow from '../components/ExtrasRow';
 import { Skeleton } from '../components/ui/skeleton';
 import TrailerButton from '../components/TrailerButton';
 import { buildPlayerUrl } from '@/lib/playerUrl';
@@ -285,6 +286,8 @@ const SeriesDetail = () => {
                     />
                 </div>
             )}
+
+            <ExtrasRow itemId={itemId} />
 
             <ItemRow
                 title={t('more_like_this')}

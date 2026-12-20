@@ -15,6 +15,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import PeopleRow from './PeopleRow';
+import ExtrasRow from './ExtrasRow';
 import FavoriteButton from '../../components/FavoriteButton';
 import { Skeleton } from '@/components/ui/skeleton';
 import ItemAdminButton from '@/components/ItemAdminButton';
@@ -193,6 +194,10 @@ const SeasonPage = ({ item, config }: SeasonPageProps) => {
                     />
                 </div>
 
+                <ExtrasRow
+                    title={<h3 className="text-3xl font-bold">{t('extras')}</h3>}
+                    item={item}
+                />
                 <PeopleRow
                     people={item.People || []}
                     title={<h3 className="text-3xl font-bold">{t('cast_and_crew')}</h3>}

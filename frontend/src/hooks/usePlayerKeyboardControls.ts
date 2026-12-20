@@ -7,6 +7,9 @@ interface PlayerKeyboardControlsConfig {
     togglePiP: () => void;
     handleSeekBackward: () => void;
     handleSeekForward: () => void;
+    onChannelUp?: () => void;
+    onChannelDown?: () => void;
+    onToggleGuide?: () => void;
 }
 
 export const usePlayerKeyboardControls = ({
@@ -16,10 +19,34 @@ export const usePlayerKeyboardControls = ({
     togglePiP,
     handleSeekBackward,
     handleSeekForward,
+    onChannelUp,
+    onChannelDown,
+    onToggleGuide,
 }: PlayerKeyboardControlsConfig) => {
     useEffect(() => {
         const down = (e: KeyboardEvent) => {
+            const target = e.target as HTMLElement | null;
+            if (target?.isContentEditable || target?.tagName === 'INPUT') return;
+
             switch (e.key) {
+                case 'ArrowUp':
+                case 'PageUp':
+                case 'ChannelUp':
+                    if (!onChannelUp) break;
+                    e.preventDefault();
+                    onChannelUp();
+                    break;
+                case 'ArrowDown':
+                case 'PageDown':
+                case 'ChannelDown':
+                    if (!onChannelDown) break;
+                    e.preventDefault();
+                    onChannelDown();
+                    break;
+                case 'g':
+                case 'G':
+                    onToggleGuide?.();
+                    break;
                 case ' ':
                 case 'k':
                 case 'K':
@@ -58,5 +85,8 @@ export const usePlayerKeyboardControls = ({
         togglePiP,
         handleSeekBackward,
         handleSeekForward,
+        onChannelUp,
+        onChannelDown,
+        onToggleGuide,
     ]);
 };
