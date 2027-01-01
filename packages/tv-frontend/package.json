@@ -23,7 +23,7 @@
         "clsx": "^2.1.1",
         "i18next": "^27.2.12",
         "jassub": "^2.5.21",
-        "lucide-react": "^1.31.0",
+        "lucide-react": "^1.96.0",
         "react-i18next": "^18.0.3",
         "react-qr-code": "^2.2.0",
         "shadcn": "^4.23.0",
